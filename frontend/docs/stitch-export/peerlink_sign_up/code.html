@@ -1,0 +1,618 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><meta content="web_blank" name="shell-type"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@100..900&amp;display=swap" rel="stylesheet"><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"secondary-fixed-dim":"#ffb95f","on-primary-container":"#90a8ff","outline":"#757682","on-primary":"#ffffff","primary-fixed":"#dce1ff","secondary":"#855300","on-error-container":"#93000a","surface-dim":"#d2d9f4","on-primary-fixed":"#00164e","on-secondary-fixed":"#2a1700","on-secondary":"#ffffff","surface":"#faf8ff","primary-container":"#1e3a8a","surface-container-low":"#f2f3ff","surface-container":"#eaedff","tertiary-container":"#004942","outline-variant":"#c5c5d3","on-surface":"#131b2e","background":"#faf8ff","inverse-primary":"#b6c4ff","error":"#ba1a1a","surface-container-lowest":"#ffffff","surface-container-highest":"#dae2fd","on-surface-variant":"#444651","on-tertiary-fixed":"#00201d","surface-bright":"#faf8ff","on-primary-fixed-variant":"#264191","secondary-fixed":"#ffddb8","on-tertiary":"#ffffff","tertiary-fixed-dim":"#6bd8cb","primary":"#00236f","tertiary-fixed":"#89f5e7","on-tertiary-container":"#4ebdb0","on-secondary-fixed-variant":"#653e00","on-tertiary-fixed-variant":"#005049","surface-tint":"#4059aa","surface-variant":"#dae2fd","inverse-surface":"#283044","on-secondary-container":"#684000","on-error":"#ffffff","on-background":"#131b2e","surface-container-high":"#e2e7ff","secondary-container":"#fea619","inverse-on-surface":"#eef0ff","error-container":"#ffdad6","primary-fixed-dim":"#b6c4ff","tertiary":"#00312c"},borderRadius:{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},spacing:{"gutter":"1.5rem","space-xs":"0.25rem","space-xl":"2.5rem","gutter-mobile":"1rem","space-lg":"1.5rem","space-sm":"0.5rem","margin-mobile":"1rem","margin":"2rem","space-md":"1rem"},fontFamily:{"body-md":["Plus Jakarta Sans"],"display-lg":["Plus Jakarta Sans"],"display-lg-mobile":["Plus Jakarta Sans"],"label-sm":["Plus Jakarta Sans"],"headline-sm":["Plus Jakarta Sans"],"label-md":["Plus Jakarta Sans"],"headline-lg-mobile":["Plus Jakarta Sans"],"body-sm":["Plus Jakarta Sans"],"body-lg":["Plus Jakarta Sans"],"headline-md":["Plus Jakarta Sans"],"title-sm":["Plus Jakarta Sans"],"title-md":["Plus Jakarta Sans"],"label-lg":["Plus Jakarta Sans"],"headline-lg":["Plus Jakarta Sans"]},fontSize:{"body-md":["1rem",{lineHeight:"1.5rem",fontWeight:"400"}],"display-lg":["3rem",{lineHeight:"3.5rem",letterSpacing:"-0.025em",fontWeight:"800"}],"display-lg-mobile":["2rem",{lineHeight:"2.5rem",letterSpacing:"-0.02em",fontWeight:"800"}],"label-sm":["0.6875rem",{lineHeight:"0.875rem",letterSpacing:"0.04em",fontWeight:"500"}],"headline-sm":["1.25rem",{lineHeight:"1.75rem",fontWeight:"600"}],"label-md":["0.75rem",{lineHeight:"1rem",letterSpacing:"0.025em",fontWeight:"600"}],"headline-lg-mobile":["1.75rem",{lineHeight:"2.25rem",letterSpacing:"-0.015em",fontWeight:"700"}],"body-sm":["0.875rem",{lineHeight:"1.375rem",fontWeight:"400"}],"body-lg":["1.125rem",{lineHeight:"1.75rem",fontWeight:"400"}],"headline-md":["1.5rem",{lineHeight:"2rem",letterSpacing:"-0.01em",fontWeight:"600"}],"title-sm":["1rem",{lineHeight:"1.5rem",fontWeight:"600"}],"title-md":["1.125rem",{lineHeight:"1.625rem",fontWeight:"600"}],"label-lg":["0.875rem",{lineHeight:"1.25rem",letterSpacing:"0.01em",fontWeight:"600"}],"headline-lg":["2.25rem",{lineHeight:"2.75rem",letterSpacing:"-0.02em",fontWeight:"700"}]}}}};</script></head><body class="bg-surface font-body-md text-body-md text-on-surface antialiased min-h-screen flex flex-col justify-center items-center"><main class="w-full max-w-7xl mx-auto px-gutter py-space-xl flex flex-col items-center justify-center"><div class="flex flex-col w-full">
+<div class="w-full max-w-4xl mx-auto flex flex-col items-center">
+<!-- Top Branding & Institutional Subhead -->
+<div class="flex flex-col items-center text-center mb-8">
+<div class="flex items-center gap-3 mb-3">
+<!-- Logo Representation honoring PeerLink Branding -->
+<div class="flex items-center gap-2"><img src="https://lh3.googleusercontent.com/aida-public/AB6AXuBOJLRNiuZDFs2aZQkaLfH6QtTPbfd1fG4pPnHXsOmJxdqQ4fVcXouiwgGzXFQv8PpG3d_z7XT-eitzUGH1iazR2ZbJTTVbbs24jAQ9KU5TbC-muSKQi0AEZ_IwjlotV0BDi0OlLZffh8rEHmJsAsCTbo5Xnge8EuQoVH3NNach9BgLhF5KykCiy2_GG9gv3CJouWszEflCLyhNrG2sgkIdzkVM3SS06rNN16KtoRkvtKtg5UzWgktx" alt="PeerLink Logo" class="h-12 w-auto object-contain"><span class="font-display-lg text-display-lg text-primary tracking-tight">Peer<span class="text-secondary-container">Link</span></span></div>
+</div>
+<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container text-on-surface-variant font-label-md text-label-md mb-2">
+<span class="material-symbols-outlined text-sm text-primary">verified</span>
+<span class="">University of Southern Philippines Foundation • Basic Education Dept.</span>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface">Create your account</h1>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-md">
+        Join PeerLink and start learning with verified peers at USPF. Safe, peer-powered, and always free.
+      </p>
+</div>
+<!-- Stepper Navigation Header -->
+<div class="w-full bg-surface-container-lowest rounded-xl p-4 shadow-sm mb-6">
+<div class="flex items-center justify-between relative">
+<div class="absolute left-6 right-6 top-1/2 -translate-y-1/2 h-1 bg-surface-container -z-0">
+<div class="h-full bg-primary-container transition-all duration-300 w-0" id="stepper-progress-bar"></div>
+</div>
+<!-- Step 1 Indicator -->
+<button class="relative z-10 flex items-center gap-3 bg-surface-container-lowest px-3 py-1.5 rounded-full transition-all" id="step-btn-1" onclick="goToStep(1)" type="button">
+<span class="w-9 h-9 rounded-full bg-primary-container text-on-primary font-title-sm text-title-sm flex items-center justify-center shadow-sm" id="step-badge-1">1</span>
+<div class="hidden sm:flex flex-col text-left">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Step 1</span>
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">Account Info</span>
+</div>
+</button>
+<!-- Step 2 Indicator -->
+<button class="relative z-10 flex items-center gap-3 bg-surface-container-lowest px-3 py-1.5 rounded-full transition-all opacity-60" id="step-btn-2" onclick="goToStep(2)" type="button">
+<span class="w-9 h-9 rounded-full bg-surface-container text-on-surface-variant font-title-sm text-title-sm flex items-center justify-center" id="step-badge-2">2</span>
+<div class="hidden sm:flex flex-col text-left">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Step 2</span>
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">Student Profile</span>
+</div>
+</button>
+<!-- Step 3 Indicator -->
+<button class="relative z-10 flex items-center gap-3 bg-surface-container-lowest px-3 py-1.5 rounded-full transition-all opacity-60" id="step-btn-3" onclick="goToStep(3)" type="button">
+<span class="w-9 h-9 rounded-full bg-surface-container text-on-surface-variant font-title-sm text-title-sm flex items-center justify-center" id="step-badge-3">3</span>
+<div class="hidden sm:flex flex-col text-left">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Step 3</span>
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">Choose Role</span>
+</div>
+</button>
+</div>
+</div>
+<!-- Main Card Body -->
+<div class="w-full bg-surface-container-lowest rounded-xl shadow-sm p-6 sm:p-10 relative overflow-hidden">
+<!-- Visual Accent Ambient Glow -->
+<div class="absolute -top-24 -right-24 w-60 h-60 bg-primary-fixed rounded-full blur-3xl opacity-40 pointer-events-none"></div>
+<div class="absolute -bottom-24 -left-24 w-60 h-60 bg-secondary-fixed rounded-full blur-3xl opacity-40 pointer-events-none"></div>
+<!-- STEP 1: Account Details -->
+<div class="flex flex-col space-y-6" id="step-pane-1">
+<div class="flex items-center justify-between pb-4">
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Account Credentials</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Provide your official institutional details to link your USPF school profile.</p>
+</div>
+<span class="px-3 py-1 rounded-full bg-surface-container-high text-primary font-label-md text-label-md">
+            Phase 1 of 3
+          </span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+<!-- Full Name -->
+<div class="flex flex-col gap-2 md:col-span-2">
+<label class="font-label-lg text-label-lg text-on-surface font-semibold flex items-center gap-1.5">
+<span class="">Full Legal Student Name</span>
+<span class="text-error">*</span>
+</label>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-4 text-outline pointer-events-none text-xl">person</span>
+<input class="w-full pl-12 pr-4 py-3.5 bg-surface-container-low text-on-surface rounded-xl font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary transition-all" id="fullNameInput" placeholder="e.g. Mikaela 'Mika' Santos" type="text" value="Mikaela 'Mika' Santos">
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Enter your official name as shown on your USPF school ID card.</span>
+</div>
+<!-- USPF School Email -->
+<div class="flex flex-col gap-2 md:col-span-2">
+<label class="font-label-lg text-label-lg text-on-surface font-semibold flex items-center justify-between">
+<span class="flex items-center gap-1.5">
+<span class="">USPF Institutional Email</span>
+<span class="text-error">*</span>
+</span>
+<span class="font-label-sm text-label-sm text-primary flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">domain_verification</span> Domain Verified
+              </span>
+</label>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-4 text-outline pointer-events-none text-xl">mail</span>
+<input class="w-full pl-12 pr-32 py-3.5 bg-surface-container-low text-on-surface rounded-xl font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary transition-all" id="emailInput" placeholder="yourusername@uspf.edu.ph" type="email" value="msantos@uspf.edu.ph">
+<span class="absolute right-4 font-label-md text-label-md text-on-surface-variant bg-surface-container px-2.5 py-1 rounded-lg pointer-events-none">@uspf.edu.ph</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Must end with official school domain. Personal Gmail or Yahoo accounts are restricted.</span>
+</div>
+<!-- Password Field -->
+<div class="flex flex-col gap-2">
+<label class="font-label-lg text-label-lg text-on-surface font-semibold flex items-center gap-1.5">
+<span class="">Create Password</span>
+<span class="text-error">*</span>
+</label>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-4 text-outline pointer-events-none text-xl">lock</span>
+<input class="w-full pl-12 pr-11 py-3.5 bg-surface-container-low text-on-surface rounded-xl font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary transition-all" id="passwordInput" oninput="evalPasswordStrength(this.value)" placeholder="Enter secure password" type="password" value="StudyStrong2025">
+<button class="absolute right-3 text-outline hover:text-on-surface p-1" onclick="togglePass('passwordInput', 'togglePassIcon1')" type="button">
+<span class="material-symbols-outlined text-xl" id="togglePassIcon1">visibility</span>
+</button>
+</div>
+<!-- Live Password Strength Meter -->
+<div class="mt-1 flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Password Strength:</span>
+<span class="font-label-sm text-label-sm font-semibold text-secondary-container" id="strengthText">Strong</span>
+</div>
+<div class="grid grid-cols-3 gap-1.5 h-1.5 w-full bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-secondary-container rounded-full transition-all" id="bar1"></div>
+<div class="h-full bg-secondary-container rounded-full transition-all" id="bar2"></div>
+<div class="h-full bg-secondary-container rounded-full transition-all" id="bar3"></div>
+</div>
+</div>
+</div>
+<!-- Confirm Password -->
+<div class="flex flex-col gap-2">
+<label class="font-label-lg text-label-lg text-on-surface font-semibold flex items-center gap-1.5">
+<span class="">Confirm Password</span>
+<span class="text-error">*</span>
+</label>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-4 text-outline pointer-events-none text-xl">lock_clock</span>
+<input class="w-full pl-12 pr-11 py-3.5 bg-surface-container-low text-on-surface rounded-xl font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary transition-all" id="confirmPasswordInput" oninput="checkMatch()" placeholder="Re-enter password" type="password" value="StudyStrong2025">
+<button class="absolute right-3 text-outline hover:text-on-surface p-1" onclick="togglePass('confirmPasswordInput', 'togglePassIcon2')" type="button">
+<span class="material-symbols-outlined text-xl" id="togglePassIcon2">visibility</span>
+</button>
+</div>
+<div class="flex items-center gap-1.5 text-on-surface-variant font-label-sm text-label-sm mt-1" id="matchNotice">
+<span class="material-symbols-outlined text-sm text-secondary">check_circle</span>
+<span class="text-secondary font-medium">Passwords match</span>
+</div>
+</div>
+</div>
+<!-- Password Requirements Checklist -->
+<div class="bg-surface-container-low p-4 rounded-xl flex flex-wrap items-center gap-4">
+<span class="font-label-sm text-label-sm text-on-surface-variant font-semibold">Requirements:</span>
+<div class="flex items-center gap-1 text-secondary font-label-sm text-label-sm" id="req-length">
+<span class="material-symbols-outlined text-sm">check</span>
+<span class="">At least 8 characters</span>
+</div>
+<div class="flex items-center gap-1 text-secondary font-label-sm text-label-sm" id="req-upper">
+<span class="material-symbols-outlined text-sm">check</span>
+<span class="">1 Uppercase letter</span>
+</div>
+<div class="flex items-center gap-1 text-secondary font-label-sm text-label-sm" id="req-num">
+<span class="material-symbols-outlined text-sm">check</span>
+<span class="">1 Numeric character</span>
+</div>
+</div>
+</div>
+<!-- STEP 2: Student Details -->
+<div class="hidden flex-col space-y-6" id="step-pane-2">
+<div class="flex items-center justify-between pb-4">
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Student Academic Profile</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Used to automatically match you with peers in your respective curriculum tracks.</p>
+</div>
+<span class="px-3 py-1 rounded-full bg-surface-container-high text-primary font-label-md text-label-md">
+            Phase 2 of 3
+          </span>
+</div>
+<!-- Grade Level Pills Selector -->
+<div class="flex flex-col gap-3">
+<label class="font-label-lg text-label-lg text-on-surface font-semibold flex items-center gap-1.5">
+<span class="">Grade Level / Division</span>
+<span class="text-error">*</span>
+</label>
+<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5" id="gradePillContainer">
+<button class="grade-pill py-3 px-2 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md transition-all text-center" onclick="selectGrade(this, 'Grade 7')" type="button">
+              Grade 7 (JHS)
+            </button>
+<button class="grade-pill py-3 px-2 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md transition-all text-center" onclick="selectGrade(this, 'Grade 8')" type="button">
+              Grade 8 (JHS)
+            </button>
+<button class="grade-pill py-3 px-2 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md transition-all text-center" onclick="selectGrade(this, 'Grade 9')" type="button">
+              Grade 9 (JHS)
+            </button>
+<button class="grade-pill py-3 px-2 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md transition-all text-center" onclick="selectGrade(this, 'Grade 10')" type="button">
+              Grade 10 (JHS)
+            </button>
+<button class="grade-pill py-3 px-2 rounded-xl bg-primary-container text-on-primary font-label-md text-label-md transition-all text-center shadow-sm" onclick="selectGrade(this, 'Grade 11 SHS')" type="button">
+              Grade 11 (SHS)
+            </button>
+<button class="grade-pill py-3 px-2 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md transition-all text-center" onclick="selectGrade(this, 'Grade 12 SHS')" type="button">
+              Grade 12 (SHS)
+            </button>
+</div>
+<input id="selectedGradeInput" type="hidden" value="Grade 11 SHS">
+</div>
+<!-- Section & Strand -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+<div class="flex flex-col gap-2">
+<label class="font-label-lg text-label-lg text-on-surface font-semibold flex items-center gap-1.5">
+<span class="">Section / Strand</span>
+<span class="text-error">*</span>
+</label>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-4 text-outline pointer-events-none text-xl">class</span>
+<input class="w-full pl-12 pr-4 py-3.5 bg-surface-container-low text-on-surface rounded-xl font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary transition-all" id="strandInput" placeholder="e.g. Section St. Jude or STEM Alpha" type="text" value="STEM - Alpha (St. Albert)">
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Junior High specify section name; Senior High indicate Strand &amp; Block.</span>
+</div>
+<!-- LRN Input -->
+<div class="flex flex-col gap-2">
+<label class="font-label-lg text-label-lg text-on-surface font-semibold flex items-center gap-1.5">
+<span class="">DepEd Learner Reference Number (LRN)</span>
+<span class="text-error">*</span>
+</label>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-4 text-outline pointer-events-none text-xl">badge</span>
+<input class="w-full pl-12 pr-4 py-3.5 bg-surface-container-low text-on-surface rounded-xl font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary tracking-widest font-mono transition-all" id="lrnInput" maxlength="12" placeholder="12-digit permanent LRN" type="text" value="109842019482">
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Located on your Form 137 / 138 or enrollment slip.</span>
+</div>
+</div>
+<!-- Privacy & Data Safety Notice (RA 10173) -->
+<div class="bg-surface-container-high rounded-xl p-5 flex items-start gap-4">
+<div class="p-2.5 rounded-lg bg-surface-container-lowest text-primary shadow-sm shrink-0">
+<span class="material-symbols-outlined text-2xl" style="font-variation-settings: 'FILL' 1;">encrypted</span>
+</div>
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-2">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">Protected Student Information</span>
+<span class="bg-tertiary-container text-on-tertiary-container px-2 py-0.5 rounded-full font-label-sm text-label-sm">RA 10173 Compliant</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+              Your LRN and official contact details are strictly encrypted and only visible to authorized USPF PeerLink faculty coordinators. Peer mentors and students will only see your display name and academic strand.
+            </p>
+</div>
+</div>
+</div>
+<!-- STEP 3: Role Selection & Guardian Acknowledgement -->
+<div class="hidden flex-col space-y-6" id="step-pane-3">
+<div class="flex items-center justify-between pb-4">
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Choose Your Initial Role</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Decide how you'd like to participate today. You can always adapt your preferences later.</p>
+</div>
+<span class="px-3 py-1 rounded-full bg-surface-container-high text-primary font-label-md text-label-md">
+            Phase 3 of 3
+          </span>
+</div>
+<!-- 3 Interactive Selectable Role Cards -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="roleCardsContainer">
+<!-- Role 1: Tutee -->
+<div class="cursor-pointer rounded-xl p-5 bg-surface-container-low hover:bg-surface-container transition-all flex flex-col justify-between group" id="role-card-tutee" onclick="selectRole('tutee')">
+<div>
+<div class="flex items-center justify-between mb-4">
+<span class="w-12 h-12 rounded-xl bg-surface-container-highest text-primary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-2xl" style="font-variation-settings: 'FILL' 1;">menu_book</span>
+</span>
+<span class="material-symbols-outlined text-outline text-2xl" id="role-check-tutee">radio_button_unchecked</span>
+</div>
+<h3 class="font-title-md text-title-md text-on-surface font-bold mb-1">I need help (Tutee)</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-4">
+                Find peer mentors, schedule free library study sessions, and prepare for upcoming exams.
+              </p>
+</div>
+<div class="pt-3">
+<span class="inline-flex items-center gap-1 font-label-sm text-label-sm text-primary font-semibold">
+<span class="material-symbols-outlined text-sm">schedule</span> Immediate Access
+              </span>
+</div>
+</div>
+<!-- Role 2: Tutor -->
+<div class="cursor-pointer rounded-xl p-5 bg-surface-container-low hover:bg-surface-container transition-all flex flex-col justify-between group" id="role-card-tutor" onclick="selectRole('tutor')">
+<div>
+<div class="flex items-center justify-between mb-4">
+<span class="w-12 h-12 rounded-xl bg-secondary-fixed text-on-secondary-fixed-variant flex items-center justify-center">
+<span class="material-symbols-outlined text-2xl" style="font-variation-settings: 'FILL' 1;">star</span>
+</span>
+<span class="material-symbols-outlined text-outline text-2xl" id="role-check-tutor">radio_button_unchecked</span>
+</div>
+<h3 class="font-title-md text-title-md text-on-surface font-bold mb-1">I want to tutor (Tutor)</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-4">
+                Share your academic strengths, help fellow students, and earn accredited service hours.
+              </p>
+</div>
+<div class="bg-surface-container-lowest p-2.5 rounded-lg">
+<p class="font-label-sm text-label-sm text-on-surface-variant flex items-start gap-1">
+<span class="material-symbols-outlined text-xs text-secondary-container shrink-0 mt-0.5">info</span>
+<span class="">Requires coordinator approval before listing.</span>
+</p>
+</div>
+</div>
+<!-- Role 3: Both (Pre-selected) -->
+<div class="cursor-pointer rounded-xl p-5 bg-surface-container-high transition-all flex flex-col justify-between group shadow-sm" id="role-card-both" onclick="selectRole('both')">
+<div>
+<div class="flex items-center justify-between mb-4">
+<span class="w-12 h-12 rounded-xl bg-primary-container text-on-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-2xl" style="font-variation-settings: 'FILL' 1;">swap_horiz</span>
+</span>
+<span class="material-symbols-outlined text-primary-container text-2xl" id="role-check-both" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+<div class="flex items-center gap-2 mb-1">
+<h3 class="font-title-md text-title-md text-on-surface font-bold">Both (Hybrid)</h3>
+<span class="font-label-sm text-label-sm bg-secondary-container text-on-secondary px-2 py-0.5 rounded-full">Recommended</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-4">
+                Switch effortlessly between learning in subjects you find challenging and mentoring in your strongest courses.
+              </p>
+</div>
+<div class="pt-3">
+<span class="inline-flex items-center gap-1 font-label-sm text-label-sm text-primary font-semibold">
+<span class="material-symbols-outlined text-sm">all_inclusive</span> Full Flexibility
+              </span>
+</div>
+</div>
+</div>
+<input id="selectedRoleInput" type="hidden" value="both">
+<!-- Guardian & Safety Checkbox -->
+<div class="p-4 bg-surface-container-low rounded-xl">
+<label class="flex items-start gap-3 cursor-pointer">
+<input checked="" class="mt-1 w-5 h-5 rounded text-primary focus:ring-primary" id="guardianConsent" type="checkbox">
+<span class="font-body-sm text-body-sm text-on-surface">
+              I agree to the <a class="text-primary font-semibold hover:underline" href="#">Terms of Service</a> and <a class="text-primary font-semibold hover:underline" href="#">Privacy Notice</a>, and confirm that I have informed my parent or legal guardian regarding my participation in the USPF PeerLink Mentorship program.
+            </span>
+</label>
+</div>
+<!-- Coordinator notice -->
+<div class="p-3 bg-surface-container flex items-center gap-2.5 rounded-lg">
+<span class="material-symbols-outlined text-primary text-xl">admin_panel_settings</span>
+<p class="font-label-md text-label-md text-on-surface-variant">
+<strong>Faculty or Coordinator account?</strong> Faculty accounts are pre-issued by the USPF Admin office and cannot register publicly.
+          </p>
+</div>
+</div>
+<!-- Action Navigation Footer -->
+<div class="mt-8 pt-6 flex flex-col-reverse sm:flex-row items-center justify-between gap-4">
+<button class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-surface-container-high hover:bg-surface-container text-primary font-title-sm text-title-sm font-semibold flex items-center justify-center gap-2 transition-all opacity-40 cursor-not-allowed" id="prevStepBtn" onclick="handlePrevStep()" type="button">
+<span class="material-symbols-outlined text-xl">arrow_back</span>
+<span class="">Back</span>
+</button>
+<div class="w-full sm:w-auto flex items-center gap-3">
+<button class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-primary-container hover:bg-primary text-on-primary font-title-sm text-title-sm font-semibold flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-all" id="nextStepBtn" onclick="handleNextStep()" type="button">
+<span id="nextBtnLabel" class="">Continue to Student Profile</span>
+<span class="material-symbols-outlined text-xl" id="nextBtnIcon">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Login Redirection Footer -->
+<div class="mt-6 text-center">
+<p class="font-body-md text-body-md text-on-surface-variant">
+        Already have a registered account?
+        <a class="text-primary font-semibold hover:underline ml-1" href="#">Log in here</a>
+</p>
+</div>
+</div>
+<!-- SUCCESS ONBOARDING MODAL OVERLAY (Shown when signup finishes) -->
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-inverse-surface/50 backdrop-blur-sm p-4 hidden" id="successModal">
+<div class="bg-surface-container-lowest max-w-lg w-full rounded-xl shadow-xl p-8 relative flex flex-col items-center text-center">
+<!-- Confetti or Success Badge -->
+<div class="w-20 h-20 rounded-full bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed mb-5 shadow-sm">
+<span class="material-symbols-outlined text-4xl" style="font-variation-settings: 'FILL' 1;">celebration</span>
+</div>
+<span class="px-3 py-1 rounded-full bg-surface-container text-primary font-label-md text-label-md mb-3">
+        USPF Student Account Activated
+      </span>
+<h3 class="font-headline-md text-headline-md text-on-surface mb-2">Welcome to PeerLink, Mika!</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mb-6">
+        Your student profile has been created with Grade 11 STEM status. You're ready to unlock peer learning on campus.
+      </p>
+<!-- Quick Action Cards inside modal -->
+<div class="w-full grid grid-cols-1 gap-3 mb-6 text-left">
+<div class="p-4 bg-surface-container-low hover:bg-surface-container rounded-xl flex items-center justify-between cursor-pointer transition-all">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-primary-container text-on-primary flex items-center justify-center">
+<span class="material-symbols-outlined">search</span>
+</div>
+<div>
+<p class="font-title-sm text-title-sm text-on-surface font-semibold">Find a Peer Mentor</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Browse available study sessions for General Physics</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline">chevron_right</span>
+</div>
+<div class="p-4 bg-surface-container-low hover:bg-surface-container rounded-xl flex items-center justify-between cursor-pointer transition-all">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-secondary-container text-on-secondary flex items-center justify-center">
+<span class="material-symbols-outlined">description</span>
+</div>
+<div>
+<p class="font-title-sm text-title-sm text-on-surface font-semibold">Complete Tutor Application</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Submit subject proficiencies for faculty review</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline">chevron_right</span>
+</div>
+</div>
+<button class="w-full py-3.5 rounded-xl bg-primary-container text-on-primary font-title-sm text-title-sm font-semibold hover:bg-primary transition-all" onclick="closeModalAndGo()" type="button">
+        Enter PeerLink Dashboard
+      </button>
+</div>
+</div>
+</div>
+<script>
+  let currentStep = 1;
+
+  function goToStep(step) {
+    if (step < 1 || step > 3) return;
+    currentStep = step;
+    updateStepView();
+  }
+
+  function handleNextStep() {
+    if (currentStep < 3) {
+      currentStep++;
+      updateStepView();
+    } else {
+      // Step 3 submission -> show success modal
+      const modal = document.getElementById('successModal');
+      if (modal) modal.classList.remove('hidden');
+    }
+  }
+
+  function handlePrevStep() {
+    if (currentStep > 1) {
+      currentStep--;
+      updateStepView();
+    }
+  }
+
+  function updateStepView() {
+    // Pane display
+    for (let i = 1; i <= 3; i++) {
+      const pane = document.getElementById(`step-pane-${i}`);
+      const btn = document.getElementById(`step-btn-${i}`);
+      const badge = document.getElementById(`step-badge-${i}`);
+      
+      if (pane) {
+        if (i === currentStep) {
+          pane.classList.remove('hidden');
+          pane.classList.add('flex');
+        } else {
+          pane.classList.add('hidden');
+          pane.classList.remove('flex');
+        }
+      }
+
+      if (btn && badge) {
+        if (i === currentStep) {
+          btn.classList.remove('opacity-60');
+          badge.className = 'w-9 h-9 rounded-full bg-primary-container text-on-primary font-title-sm text-title-sm flex items-center justify-center shadow-sm';
+        } else if (i < currentStep) {
+          btn.classList.remove('opacity-60');
+          badge.className = 'w-9 h-9 rounded-full bg-tertiary-container text-on-tertiary font-title-sm text-title-sm flex items-center justify-center';
+          badge.innerHTML = '<span class="material-symbols-outlined text-base">check</span>';
+        } else {
+          btn.classList.add('opacity-60');
+          badge.className = 'w-9 h-9 rounded-full bg-surface-container text-on-surface-variant font-title-sm text-title-sm flex items-center justify-center';
+          badge.innerHTML = i.toString();
+        }
+      }
+    }
+
+    // Stepper progress bar length
+    const pbar = document.getElementById('stepper-progress-bar');
+    if (pbar) {
+      if (currentStep === 1) pbar.style.width = '0%';
+      if (currentStep === 2) pbar.style.width = '50%';
+      if (currentStep === 3) pbar.style.width = '100%';
+    }
+
+    // Prev Button State
+    const prevBtn = document.getElementById('prevStepBtn');
+    if (prevBtn) {
+      if (currentStep === 1) {
+        prevBtn.classList.add('opacity-40', 'cursor-not-allowed');
+      } else {
+        prevBtn.classList.remove('opacity-40', 'cursor-not-allowed');
+      }
+    }
+
+    // Next Button Label & Icon
+    const nextLabel = document.getElementById('nextBtnLabel');
+    const nextIcon = document.getElementById('nextBtnIcon');
+    if (nextLabel && nextIcon) {
+      if (currentStep === 1) {
+        nextLabel.textContent = 'Continue to Student Profile';
+        nextIcon.textContent = 'arrow_forward';
+      } else if (currentStep === 2) {
+        nextLabel.textContent = 'Continue to Role Selection';
+        nextIcon.textContent = 'arrow_forward';
+      } else {
+        nextLabel.textContent = 'Create My USPF Account';
+        nextIcon.textContent = 'how_to_reg';
+      }
+    }
+  }
+
+  function selectGrade(btn, gradeName) {
+    document.querySelectorAll('.grade-pill').forEach(el => {
+      el.className = 'grade-pill py-3 px-2 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md transition-all text-center';
+    });
+    btn.className = 'grade-pill py-3 px-2 rounded-xl bg-primary-container text-on-primary font-label-md text-label-md transition-all text-center shadow-sm';
+    const hiddenInp = document.getElementById('selectedGradeInput');
+    if (hiddenInp) hiddenInp.value = gradeName;
+  }
+
+  function selectRole(role) {
+    const roles = ['tutee', 'tutor', 'both'];
+    roles.forEach(r => {
+      const card = document.getElementById(`role-card-${r}`);
+      const check = document.getElementById(`role-check-${r}`);
+      if (r === role) {
+        card.className = 'cursor-pointer rounded-xl p-5 bg-surface-container-high transition-all flex flex-col justify-between group shadow-sm';
+        check.className = 'material-symbols-outlined text-primary-container text-2xl';
+        check.style.fontVariationSettings = "'FILL' 1";
+        check.textContent = 'check_circle';
+      } else {
+        card.className = 'cursor-pointer rounded-xl p-5 bg-surface-container-low hover:bg-surface-container transition-all flex flex-col justify-between group';
+        check.className = 'material-symbols-outlined text-outline text-2xl';
+        check.style.fontVariationSettings = "'FILL' 0";
+        check.textContent = 'radio_button_unchecked';
+      }
+    });
+    const hiddenInp = document.getElementById('selectedRoleInput');
+    if (hiddenInp) hiddenInp.value = role;
+  }
+
+  function evalPasswordStrength(val) {
+    const bar1 = document.getElementById('bar1');
+    const bar2 = document.getElementById('bar2');
+    const bar3 = document.getElementById('bar3');
+    const txt = document.getElementById('strengthText');
+
+    const reqLen = document.getElementById('req-length');
+    const reqUp = document.getElementById('req-upper');
+    const reqNum = document.getElementById('req-num');
+
+    const hasLen = val.length >= 8;
+    const hasUp = /[A-Z]/.test(val);
+    const hasNum = /[0-9]/.test(val);
+
+    // Update requirements pills
+    updateReqElement(reqLen, hasLen);
+    updateReqElement(reqUp, hasUp);
+    updateReqElement(reqNum, hasNum);
+
+    const score = (hasLen ? 1 : 0) + (hasUp ? 1 : 0) + (hasNum ? 1 : 0);
+
+    if (score <= 1) {
+      txt.textContent = 'Weak';
+      txt.className = 'font-label-sm text-label-sm font-semibold text-error';
+      bar1.className = 'h-full bg-error rounded-full transition-all';
+      bar2.className = 'h-full bg-surface-container rounded-full transition-all';
+      bar3.className = 'h-full bg-surface-container rounded-full transition-all';
+    } else if (score === 2) {
+      txt.textContent = 'Good';
+      txt.className = 'font-label-sm text-label-sm font-semibold text-secondary-container';
+      bar1.className = 'h-full bg-secondary-container rounded-full transition-all';
+      bar2.className = 'h-full bg-secondary-container rounded-full transition-all';
+      bar3.className = 'h-full bg-surface-container rounded-full transition-all';
+    } else {
+      txt.textContent = 'Strong';
+      txt.className = 'font-label-sm text-label-sm font-semibold text-secondary';
+      bar1.className = 'h-full bg-secondary rounded-full transition-all';
+      bar2.className = 'h-full bg-secondary rounded-full transition-all';
+      bar3.className = 'h-full bg-secondary rounded-full transition-all';
+    }
+  }
+
+  function updateReqElement(elem, ok) {
+    if (!elem) return;
+    if (ok) {
+      elem.className = 'flex items-center gap-1 text-secondary font-label-sm text-label-sm';
+      elem.innerHTML = '<span class="material-symbols-outlined text-sm">check</span><span>' + elem.innerText + '</span>';
+    } else {
+      elem.className = 'flex items-center gap-1 text-outline font-label-sm text-label-sm';
+      elem.innerHTML = '<span class="material-symbols-outlined text-sm">remove</span><span>' + elem.innerText + '</span>';
+    }
+  }
+
+  function checkMatch() {
+    const p1 = document.getElementById('passwordInput').value;
+    const p2 = document.getElementById('confirmPasswordInput').value;
+    const notice = document.getElementById('matchNotice');
+    if (!notice) return;
+
+    if (p1 === p2 && p2.length > 0) {
+      notice.innerHTML = '<span class="material-symbols-outlined text-sm text-secondary">check_circle</span><span class="text-secondary font-medium">Passwords match</span>';
+    } else {
+      notice.innerHTML = '<span class="material-symbols-outlined text-sm text-error">cancel</span><span class="text-error font-medium">Passwords do not match yet</span>';
+    }
+  }
+
+  function togglePass(inputId, iconId) {
+    const inp = document.getElementById(inputId);
+    const icn = document.getElementById(iconId);
+    if (!inp || !icn) return;
+    if (inp.type === 'password') {
+      inp.type = 'text';
+      icn.textContent = 'visibility_off';
+    } else {
+      inp.type = 'password';
+      icn.textContent = 'visibility';
+    }
+  }
+
+  function closeModalAndGo() {
+    const modal = document.getElementById('successModal');
+    if (modal) modal.classList.add('hidden');
+    alert("Welcome Mikaela! Redirecting to USPF PeerLink Student Dashboard...");
+  }
+</script></main>
+
+</body></html>

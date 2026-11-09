@@ -1,0 +1,11 @@
+# Installed packages (re-create with: npm install)
+node_modules/
+# Build output (re-create with: npm run build)
+dist/
+# Environment secrets (Supabase keys etc.) - never commit these
+.env
+.env.local
+# Editor / OS files
+.DS_Store
+.vscode/*
+!.vscode/extensions.json

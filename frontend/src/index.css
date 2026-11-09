@@ -1,0 +1,31 @@
+/* Load Tailwind's base styles, component classes and utility classes */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Global page basics copied from the Stitch export */
+@layer base {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    overscroll-behavior: none;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+  }
+  main > :first-child {
+    margin-top: 0 !important;
+  }
+  main > :last-child {
+    margin-bottom: 0 !important;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Material Symbols icons: <span className="material-symbols-outlined">school</span> */
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}

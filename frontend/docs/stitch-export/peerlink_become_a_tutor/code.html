@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@100..900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "surface": "#faf8ff", "outline-variant": "#c5c5d3", "on-error-container": "#93000a", "on-tertiary": "#ffffff", "secondary-fixed-dim": "#ffb95f", "primary-fixed": "#dce1ff", "tertiary-container": "#004942", "on-primary": "#ffffff", "on-primary-container": "#90a8ff", "primary-container": "#1e3a8a", "surface-dim": "#d2d9f4", "on-tertiary-container": "#4ebdb0", "primary": "#00236f", "inverse-on-surface": "#eef0ff", "on-tertiary-fixed": "#00201d", "tertiary-fixed": "#89f5e7", "inverse-primary": "#b6c4ff", "on-surface-variant": "#444651", "on-background": "#131b2e", "error": "#ba1a1a", "on-secondary": "#ffffff", "surface-container-highest": "#dae2fd", "tertiary": "#00312c", "surface-container-low": "#f2f3ff", "secondary-fixed": "#ffddb8", "outline": "#757682", "surface-container-high": "#e2e7ff", "inverse-surface": "#283044", "surface-tint": "#4059aa", "on-secondary-container": "#684000", "on-secondary-fixed-variant": "#653e00", "tertiary-fixed-dim": "#6bd8cb", "on-primary-fixed-variant": "#264191", "on-surface": "#131b2e", "on-error": "#ffffff", "primary-fixed-dim": "#b6c4ff", "on-tertiary-fixed-variant": "#005049", "surface-container-lowest": "#ffffff", "surface-container": "#eaedff", "secondary": "#855300", "secondary-container": "#fea619", "on-primary-fixed": "#00164e", "background": "#faf8ff", "surface-bright": "#faf8ff", "error-container": "#ffdad6", "on-secondary-fixed": "#2a1700", "surface-variant": "#dae2fd" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "space-sm": "0.5rem", "space-md": "1rem", "margin": "2rem", "space-xl": "2.5rem", "gutter-mobile": "1rem", "space-lg": "1.5rem", "margin-mobile": "1rem", "space-xs": "0.25rem", "gutter": "1.5rem" }, "fontFamily": { "headline-lg": ["Plus Jakarta Sans"], "title-md": ["Plus Jakarta Sans"], "label-lg": ["Plus Jakarta Sans"], "headline-sm": ["Plus Jakarta Sans"], "title-sm": ["Plus Jakarta Sans"], "display-lg-mobile": ["Plus Jakarta Sans"], "body-lg": ["Plus Jakarta Sans"], "label-sm": ["Plus Jakarta Sans"], "body-sm": ["Plus Jakarta Sans"], "body-md": ["Plus Jakarta Sans"], "label-md": ["Plus Jakarta Sans"], "display-lg": ["Plus Jakarta Sans"], "headline-lg-mobile": ["Plus Jakarta Sans"], "headline-md": ["Plus Jakarta Sans"] }, "fontSize": { "headline-lg": ["2.25rem", { "lineHeight": "2.75rem", "letterSpacing": "-0.02em", "fontWeight": "700" }], "title-md": ["1.125rem", { "lineHeight": "1.625rem", "fontWeight": "600" }], "label-lg": ["0.875rem", { "lineHeight": "1.25rem", "letterSpacing": "0.01em", "fontWeight": "600" }], "headline-sm": ["1.25rem", { "lineHeight": "1.75rem", "fontWeight": "600" }], "title-sm": ["1rem", { "lineHeight": "1.5rem", "fontWeight": "600" }], "display-lg-mobile": ["2rem", { "lineHeight": "2.5rem", "letterSpacing": "-0.02em", "fontWeight": "800" }], "body-lg": ["1.125rem", { "lineHeight": "1.75rem", "fontWeight": "400" }], "label-sm": ["0.6875rem", { "lineHeight": "0.875rem", "letterSpacing": "0.04em", "fontWeight": "500" }], "body-sm": ["0.875rem", { "lineHeight": "1.375rem", "fontWeight": "400" }], "body-md": ["1rem", { "lineHeight": "1.5rem", "fontWeight": "400" }], "label-md": ["0.75rem", { "lineHeight": "1rem", "letterSpacing": "0.025em", "fontWeight": "600" }], "display-lg": ["3rem", { "lineHeight": "3.5rem", "letterSpacing": "-0.025em", "fontWeight": "800" }], "headline-lg-mobile": ["1.75rem", { "lineHeight": "2.25rem", "letterSpacing": "-0.015em", "fontWeight": "700" }], "headline-md": ["1.5rem", { "lineHeight": "2rem", "letterSpacing": "-0.01em", "fontWeight": "600" }] } } } };</script></head><body class="bg-surface font-body-md text-on-surface antialiased"><header class="fixed top-0 left-0 right-0 z-50 bg-surface/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="bg-surface-container-low px-gutter border-b-0 py-space-xs"><div class="max-w-7xl mx-auto flex items-center justify-between font-label-sm text-label-sm text-on-surface-variant"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[16px] text-tertiary-container">verified_user</span><span class="">Safe Student Environment • Protected by RA 10173 (Data Privacy Act)</span></div><div class="hidden md:flex items-center gap-space-md font-label-sm text-label-sm"><span class="text-primary font-label-md text-label-md">USPF Basic Education</span><span class="">JHS &amp; SHS Cebu Campus</span><span class="text-secondary font-label-md text-label-md">Strictly Non-Commercial</span></div></div></div><div class="h-20 max-w-7xl mx-auto px-gutter flex items-center justify-between gap-space-md"><div class="flex items-center gap-space-lg"><a class="flex items-center gap-space-sm" data-path="home-dashboard" href="#"><img alt="PeerLink Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBOJLRNiuZDFs2aZQkaLfH6QtTPbfd1fG4pPnHXsOmJxdqQ4fVcXouiwgGzXFQv8PpG3d_z7XT-eitzUGH1iazR2ZbJTTVbbs24jAQ9KU5TbC-muSKQi0AEZ_IwjlotV0BDi0OlLZffh8rEHmJsAsCTbo5Xnge8EuQoVH3NNach9BgLhF5KykCiy2_GG9gv3CJouWszEflCLyhNrG2sgkIdzkVM3SS06rNN16KtoRkvtKtg5UzWgktx"/><div class="flex flex-col leading-tight"><span class="font-title-sm text-title-sm text-primary font-bold">PeerLink</span><span class="font-label-sm text-label-sm text-on-surface-variant leading-none">USPF Cebu</span></div></a><nav class="hidden xl:flex items-center gap-space-xs p-space-xs bg-surface-container-low rounded-xl" data-active-classes="bg-primary-container text-on-primary font-label-md text-label-md rounded-lg shadow-sm"><a class="px-space-md py-space-sm font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors rounded-lg" data-path="find-tutors" href="#">Find Tutors</a><a class="px-space-md py-space-sm font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors rounded-lg" data-path="my-sessions" href="#">My Sessions</a><a class="px-space-md py-space-sm font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors rounded-lg" data-path="become-a-tutor" href="#">Become a Tutor</a><a class="px-space-md py-space-sm font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors rounded-lg" data-path="coordinator-portal" href="#">Coordinator Portal</a></nav></div><div class="flex items-center gap-space-md"><button aria-label="Notifications" class="relative p-space-sm rounded-full text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors flex items-center justify-center min-w-[44px] min-h-[44px]" type="button"><span class="material-symbols-outlined text-[24px]">notifications</span><span class="absolute top-2 right-2 w-5 h-5 bg-error text-on-error font-label-sm text-label-sm rounded-full flex items-center justify-center ring-2 ring-surface">2</span></button><div class="flex items-center gap-space-sm pl-space-sm"><div class="hidden sm:flex flex-col text-right"><span class="font-label-md text-label-md text-on-surface leading-tight">Mika Santos</span><span class="font-label-sm text-label-sm text-on-surface-variant leading-tight">Grade 9 - St. Jude</span></div><div class="relative flex items-center gap-space-xs"><img alt="Profile" class="w-8 h-8 rounded-full object-cover ring-2 ring-primary-container" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCYOjL24CnBRaOurx6TOh04PNkqeuxy-GFIUy9Hx5q9zNbzjDWIzRoirV36VeGQQTg13QHq5rrD6zNkuVXreKx3sKfB7vCFfEtx3xqZFDCyQy5W0sgQ7FJakW1VUABp6gB9efk0fhuRzQKFor8N_p_JCOZTSSktJVPP2n2MvVwcgqPcAom2RDZNRm_tb-J7MEd5ULurlbxmA-rc9ps-WNoXmET9IT43fEf4HDa5dpA"/><div class="relative group"><button class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm min-h-[44px] hover:bg-primary-container hover:text-on-primary transition-colors" type="button"><span class="material-symbols-outlined text-[16px]">school</span><span class="font-semibold">Tutee</span><span class="material-symbols-outlined text-[16px]">arrow_drop_down</span></button><div class="absolute right-0 top-full mt-space-xs hidden group-hover:block group-focus-within:block w-64 bg-surface-container-lowest rounded-xl shadow-[0_12px_28px_-4px_rgba(15,23,42,0.12)] p-space-xs z-50"><div class="px-space-md py-space-xs font-label-sm text-label-sm text-on-surface-variant">Switch Role Perspective</div><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg hover:bg-surface-container-high hover:text-on-surface text-on-surface-variant font-label-md text-label-md transition-colors" data-path="tutor-profile" href="#"><span class="material-symbols-outlined text-[18px] text-secondary">star</span><div class="flex flex-col"><span class="font-semibold text-on-surface">Tutor Mode</span><span class="font-label-sm text-label-sm text-on-surface-variant">Carlo Reyes (Peer Mentor)</span></div></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg hover:bg-surface-container-high hover:text-on-surface text-on-surface-variant font-label-md text-label-md transition-colors" data-path="coordinator-portal" href="#"><span class="material-symbols-outlined text-[18px] text-tertiary-container">account_balance</span><div class="flex flex-col"><span class="font-semibold text-on-surface">Coordinator View</span><span class="font-label-sm text-label-sm text-on-surface-variant">Ms. Fernandez (Faculty)</span></div></a></div></div></div></div></div></div></header><main class="w-full pt-20 pb-24 md:pb-12 bg-surface min-h-[calc(100vh-280px)]"><div class="flex flex-col w-full">
+<!-- Subtle decorative ambient glow container -->
+<div class="relative w-full overflow-hidden">
+<div class="absolute -top-32 left-1/2 -translate-x-1/2 w-[840px] h-[340px] bg-gradient-to-b from-primary-fixed/60 via-surface-container-high/30 to-transparent blur-3xl pointer-events-none rounded-full"></div>
+<!-- Hero Section -->
+<section class="relative max-w-7xl mx-auto px-gutter py-space-xl md:py-margin flex flex-col items-center text-center">
+<!-- Cohort Badge -->
+<div class="inline-flex items-center gap-space-sm px-space-md py-space-xs rounded-full bg-surface-container text-primary font-label-md text-label-md shadow-sm mb-space-lg">
+<span class="inline-flex items-center justify-center w-2 h-2 rounded-full bg-secondary-container animate-pulse"></span>
+<span>USPF Basic Education • Peer Mentorship Cohort AY 2026–2027</span>
+</div>
+<!-- Hero Headline with typographic contrast -->
+<h1 class="font-headline-lg text-headline-lg md:font-display-lg md:text-display-lg text-on-surface max-w-4xl tracking-tight leading-tight">
+        Empower Your Fellow USPFians. <br class="hidden md:inline"/>
+<span class="text-primary-container">Become an Accredited Peer Tutor.</span>
+</h1>
+<!-- Subtitle -->
+<p class="mt-space-md font-body-lg text-body-lg text-on-surface-variant max-w-3xl leading-relaxed">
+        Turn your subject mastery in Math, Science, English, or Tech into recognized leadership. Guide junior peers in safe, faculty-supervised learning pods at the USPF Learning Resource Center (LRC) — completely free, non-commercial, and DepEd-accredited.
+      </p>
+<!-- Primary Action CTAs -->
+<div class="mt-space-xl flex flex-wrap items-center justify-center gap-space-md w-full sm:w-auto">
+<a class="inline-flex items-center justify-center gap-space-sm px-space-lg py-3 rounded-xl bg-primary-container text-on-primary font-label-lg text-label-lg shadow-md hover:bg-primary transition-all duration-200 min-h-[48px] active:scale-[0.98]" data-path="tutor-application" href="#">
+<span class="material-symbols-outlined text-[20px]">school</span>
+<span>Start Tutor Application</span>
+<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+</a>
+<a class="inline-flex items-center justify-center gap-space-sm px-space-lg py-3 rounded-xl bg-surface-container-high text-primary font-label-lg text-label-lg shadow-sm hover:bg-surface-container-highest transition-all duration-200 min-h-[48px]" href="#eligibility">
+<span class="material-symbols-outlined text-[20px]">fact_check</span>
+<span>Check Eligibility Requirements</span>
+</a>
+</div>
+<!-- Trust Badges Strip -->
+<div class="mt-space-xl grid grid-cols-2 md:grid-cols-4 gap-space-sm sm:gap-space-md w-full max-w-4xl pt-space-md">
+<div class="flex items-center justify-center gap-space-xs p-space-sm rounded-xl bg-surface-container-lowest shadow-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-secondary text-[20px]">volunteer_activism</span>
+<span class="font-label-md text-label-md font-semibold text-on-surface">Zero Commercial Fees</span>
+</div>
+<div class="flex items-center justify-center gap-space-xs p-space-sm rounded-xl bg-surface-container-lowest shadow-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-primary-container text-[20px]">military_tech</span>
+<span class="font-label-md text-label-md font-semibold text-on-surface">Official DepEd Merits</span>
+</div>
+<div class="flex items-center justify-center gap-space-xs p-space-sm rounded-xl bg-surface-container-lowest shadow-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-tertiary-container text-[20px]">supervised_user_circle</span>
+<span class="font-label-md text-label-md font-semibold text-on-surface">Faculty Supervised</span>
+</div>
+<div class="flex items-center justify-center gap-space-xs p-space-sm rounded-xl bg-surface-container-lowest shadow-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-primary text-[20px]">verified_user</span>
+<span class="font-label-md text-label-md font-semibold text-on-surface">RA 10173 Protected</span>
+</div>
+</div>
+</section>
+<!-- Key Metrics & Institutional Highlights Bento Banner -->
+<section class="max-w-7xl mx-auto px-gutter mb-space-xl">
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-md p-space-lg rounded-2xl bg-surface-container-low shadow-sm">
+<div class="flex items-center gap-space-md p-space-sm">
+<div class="flex-shrink-0 w-12 h-12 rounded-xl bg-primary-fixed flex items-center justify-center text-primary-container">
+<span class="material-symbols-outlined text-[28px]">local_library</span>
+</div>
+<div>
+<div class="font-headline-sm text-headline-sm text-on-surface font-bold">LRC Learning Pods</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">USPF Cebu Main Campus JHS &amp; SHS Library Wings</div>
+</div>
+</div>
+<div class="flex items-center gap-space-md p-space-sm">
+<div class="flex-shrink-0 w-12 h-12 rounded-xl bg-secondary-fixed flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[28px]">workspace_premium</span>
+</div>
+<div>
+<div class="font-headline-sm text-headline-sm text-on-surface font-bold">100% Free Service</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Student-led, values-driven mutual academic support</div>
+</div>
+</div>
+<div class="flex items-center gap-space-md p-space-sm">
+<div class="flex-shrink-0 w-12 h-12 rounded-xl bg-tertiary-fixed flex items-center justify-center text-tertiary-container">
+<span class="material-symbols-outlined text-[28px]">shield</span>
+</div>
+<div>
+<div class="font-headline-sm text-headline-sm text-on-surface font-bold">Safety Assured</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Compliant with DepEd Child Protection Policy No. 40</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Why Become a Peer Tutor (Benefits Grid) -->
+<section class="max-w-7xl mx-auto px-gutter py-space-xl">
+<div class="flex flex-col items-center text-center mb-space-xl">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-primary font-bold">Value &amp; Impact</span>
+<h2 class="font-headline-lg text-headline-lg text-on-surface mt-space-xs font-bold">Why Step Forward as a Peer Tutor?</h2>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-2xl mt-space-xs">
+          Peer teaching builds exemplary character, cements your subject mastery, and earns verifiable credentials recognized across Philippine universities.
+        </p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-lg">
+<!-- Benefit Card 1 -->
+<div class="flex flex-col justify-between p-space-xl rounded-2xl bg-surface-container-lowest shadow-sm hover:shadow-md transition-shadow duration-200">
+<div>
+<div class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-primary-fixed text-primary-container mb-space-md">
+<span class="material-symbols-outlined text-[26px]">workspace_premium</span>
+</div>
+<span class="inline-block px-space-sm py-0.5 rounded-full bg-primary-fixed text-primary font-label-sm text-label-sm mb-space-xs">DepEd Co-Curricular</span>
+<h3 class="font-title-md text-title-md text-on-surface font-bold">Official DepEd Leadership &amp; Service Merits</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mt-space-sm leading-relaxed">
+              Earn officially certified co-curricular community service hours vital for graduation honors, university admission profiles, and youth leadership scholarship portfolios.
+            </p>
+</div>
+<div class="mt-space-lg pt-space-sm flex items-center gap-space-xs font-label-md text-label-md text-primary font-semibold">
+<span class="material-symbols-outlined text-[18px]">verified</span>
+<span>Recorded in official USPF Student Form 137 / SF10</span>
+</div>
+</div>
+<!-- Benefit Card 2 -->
+<div class="flex flex-col justify-between p-space-xl rounded-2xl bg-surface-container-lowest shadow-sm hover:shadow-md transition-shadow duration-200">
+<div>
+<div class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-secondary-fixed text-secondary mb-space-md">
+<span class="material-symbols-outlined text-[26px]">psychology</span>
+</div>
+<span class="inline-block px-space-sm py-0.5 rounded-full bg-secondary-fixed text-secondary font-label-sm text-label-sm mb-space-xs">Cognitive Mastery</span>
+<h3 class="font-title-md text-title-md text-on-surface font-bold">Solidify Your Own Academic Mastery</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mt-space-sm leading-relaxed">
+              Teaching a complex concept cements retention through the protégé effect. Deepen your mental agility across STEM, ABM, HUMSS, and junior high school core curricula ahead of UPCAT and USTET exams.
+            </p>
+</div>
+<div class="mt-space-lg pt-space-sm flex items-center gap-space-xs font-label-md text-label-md text-secondary font-semibold">
+<span class="material-symbols-outlined text-[18px]">trending_up</span>
+<span>94% of our peer tutors report elevated quarterly exam scores</span>
+</div>
+</div>
+<!-- Benefit Card 3 -->
+<div class="flex flex-col justify-between p-space-xl rounded-2xl bg-surface-container-lowest shadow-sm hover:shadow-md transition-shadow duration-200">
+<div>
+<div class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-tertiary-fixed text-tertiary-container mb-space-md">
+<span class="material-symbols-outlined text-[26px]">history_edu</span>
+</div>
+<span class="inline-block px-space-sm py-0.5 rounded-full bg-tertiary-fixed text-tertiary-container font-label-sm text-label-sm mb-space-xs">Faculty Network</span>
+<h3 class="font-title-md text-title-md text-on-surface font-bold">Teacher &amp; Department Chair Endorsements</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mt-space-sm leading-relaxed">
+              Build direct rapport with USPF faculty chairs. Outstanding peer tutors receive signed recommendation letters and institutional character certifications for college applications.
+            </p>
+</div>
+<div class="mt-space-lg pt-space-sm flex items-center gap-space-xs font-label-md text-label-md text-tertiary-container font-semibold">
+<span class="material-symbols-outlined text-[18px]">approval</span>
+<span>Endorsed by USPF Basic Education Academic Committee</span>
+</div>
+</div>
+<!-- Benefit Card 4 -->
+<div class="flex flex-col justify-between p-space-xl rounded-2xl bg-surface-container-lowest shadow-sm hover:shadow-md transition-shadow duration-200">
+<div>
+<div class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-surface-container-high text-primary-container mb-space-md">
+<span class="material-symbols-outlined text-[26px]">nest_multi_room</span>
+</div>
+<span class="inline-block px-space-sm py-0.5 rounded-full bg-surface-container-high text-primary font-label-sm text-label-sm mb-space-xs">Controlled Environment</span>
+<h3 class="font-title-md text-title-md text-on-surface font-bold">Safe &amp; Structured Campus Pods</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mt-space-sm leading-relaxed">
+              Every single session occurs strictly within the monitored USPF Learning Resource Center (LRC) under designated faculty chaperone supervision. No unsupervised off-campus or unmonitored private calls.
+            </p>
+</div>
+<div class="mt-space-lg pt-space-sm flex items-center gap-space-xs font-label-md text-label-md text-primary font-semibold">
+<span class="material-symbols-outlined text-[18px]">lock</span>
+<span>Guaranteed zero commercialization &amp; zero solicitation</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Eligibility & Prerequisite Checklist Section -->
+<section class="max-w-7xl mx-auto px-gutter py-space-xl" id="eligibility">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-center">
+<!-- Text intro and context -->
+<div class="lg:col-span-5 flex flex-col">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-primary font-bold">Admission Criteria</span>
+<h2 class="font-headline-lg text-headline-lg text-on-surface mt-space-xs font-bold leading-tight">
+            Eligibility &amp; Prerequisite Standards
+          </h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-space-sm leading-relaxed">
+            Because USPF peer tutors serve as academic ambassadors and role models for younger students, our Basic Education department upholds clear academic and behavioral benchmarks.
+          </p>
+<div class="mt-space-lg p-space-md rounded-2xl bg-surface-container-low flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-primary-container text-[24px] mt-0.5">verified_user</span>
+<div class="text-on-surface-variant">
+<span class="font-title-sm text-title-sm text-on-surface block font-semibold">Child Protection &amp; Privacy Mandate</span>
+<p class="font-body-sm text-body-sm mt-0.5">
+                Complies with DepEd Order No. 40, s. 2012 (Child Protection Policy) and the Philippine Data Privacy Act of 2012 (RA 10173). Student records are handled confidentially with the USPF Registrar.
+              </p>
+</div>
+</div>
+</div>
+<!-- Interactive Checklist Card -->
+<div class="lg:col-span-7">
+<div class="p-space-xl rounded-2xl bg-surface-container-lowest shadow-md">
+<div class="flex items-center justify-between pb-space-md">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[24px]">assignment_turned_in</span>
+<span class="font-title-sm text-title-sm text-on-surface font-bold">Tutor Candidate Prerequisite Checklist</span>
+</div>
+<span class="font-label-sm text-label-sm px-space-sm py-1 rounded-full bg-primary-fixed text-primary font-bold">5 Requirements</span>
+</div>
+<div class="flex flex-col gap-space-sm mt-space-sm">
+<!-- Item 1 -->
+<div class="flex items-start gap-space-md p-space-md rounded-xl bg-surface-container-low">
+<span class="material-symbols-outlined text-primary-container text-[24px] mt-0.5">check_circle</span>
+<div class="flex-1">
+<div class="font-title-sm text-title-sm text-on-surface font-semibold">Active USPF Enrollment (JHS or SHS)</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Must be currently enrolled in Grade 9, Grade 10, Grade 11, or Grade 12 at USPF Cebu Campus with active LRN status.</div>
+</div>
+</div>
+<!-- Item 2 -->
+<div class="flex items-start gap-space-md p-space-md rounded-xl bg-surface-container-low">
+<span class="material-symbols-outlined text-primary-container text-[24px] mt-0.5">check_circle</span>
+<div class="flex-1">
+<div class="font-title-sm text-title-sm text-on-surface font-semibold">Academic Excellence in Target Subjects</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Minimum 88% overall GWA and at least 90% quarter grade in the specific subject you want to tutor (e.g., General Math, Pre-Calculus, English, Biology).</div>
+</div>
+</div>
+<!-- Item 3 -->
+<div class="flex items-start gap-space-md p-space-md rounded-xl bg-surface-container-low">
+<span class="material-symbols-outlined text-primary-container text-[24px] mt-0.5">check_circle</span>
+<div class="flex-1">
+<div class="font-title-sm text-title-sm text-on-surface font-semibold">Clean Disciplinary Standing</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Verified Certificate of Good Moral Standing from the USPF Guidance &amp; Prefect of Discipline Office.</div>
+</div>
+</div>
+<!-- Item 4 -->
+<div class="flex items-start gap-space-md p-space-md rounded-xl bg-surface-container-low">
+<span class="material-symbols-outlined text-primary-container text-[24px] mt-0.5">check_circle</span>
+<div class="flex-1">
+<div class="font-title-sm text-title-sm text-on-surface font-semibold">Faculty Endorsement Sign-Off</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">One digital or physical signature from your current or former subject teacher vouching for your clarity and patience.</div>
+</div>
+</div>
+<!-- Item 5 -->
+<div class="flex items-start gap-space-md p-space-md rounded-xl bg-surface-container-low">
+<span class="material-symbols-outlined text-primary-container text-[24px] mt-0.5">check_circle</span>
+<div class="flex-1">
+<div class="font-title-sm text-title-sm text-on-surface font-semibold">Signed Parent/Guardian Consent</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Concurrence slip permitting participation during the designated campus after-school study hour pods (3:30 PM – 5:30 PM).</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 4-Step Application Pathway -->
+<section class="max-w-7xl mx-auto px-gutter py-space-xl">
+<div class="flex flex-col items-center text-center mb-space-xl">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-primary font-bold">Simple Onboarding</span>
+<h2 class="font-headline-lg text-headline-lg text-on-surface mt-space-xs font-bold">Your 4-Step Pathway to Accreditation</h2>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-2xl mt-space-xs">
+          The application is fully digitized via the PeerLink portal. Complete the onboarding in under 10 minutes.
+        </p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-space-md">
+<!-- Step 1 -->
+<div class="flex flex-col justify-between p-space-lg rounded-2xl bg-surface-container-lowest shadow-sm hover:shadow-md transition-shadow">
+<div>
+<div class="flex items-center justify-between mb-space-md">
+<span class="font-headline-md text-headline-md text-primary font-bold">01</span>
+<span class="material-symbols-outlined text-primary-container text-[28px]">badge</span>
+</div>
+<h3 class="font-title-sm text-title-sm text-on-surface font-bold">Academic Profile &amp; LRN</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-space-xs leading-relaxed">
+              Submit your active USPF LRN, current grade level, and strand to automatically sync verified quarter marks.
+            </p>
+</div>
+<div class="mt-space-lg pt-space-sm font-label-sm text-label-sm text-on-surface-variant">Estimated: 3 minutes</div>
+</div>
+<!-- Step 2 -->
+<div class="flex flex-col justify-between p-space-lg rounded-2xl bg-surface-container-lowest shadow-sm hover:shadow-md transition-shadow">
+<div>
+<div class="flex items-center justify-between mb-space-md">
+<span class="font-headline-md text-headline-md text-secondary font-bold">02</span>
+<span class="material-symbols-outlined text-secondary text-[28px]">draw</span>
+</div>
+<h3 class="font-title-sm text-title-sm text-on-surface font-bold">Subject Selection &amp; Teacher Sign-Off</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-space-xs leading-relaxed">
+              Pick 1 to 3 subjects you excel at and dispatch a one-click digital recommendation request to your subject teacher.
+            </p>
+</div>
+<div class="mt-space-lg pt-space-sm font-label-sm text-label-sm text-on-surface-variant">Instant notification</div>
+</div>
+<!-- Step 3 -->
+<div class="flex flex-col justify-between p-space-lg rounded-2xl bg-surface-container-lowest shadow-sm hover:shadow-md transition-shadow">
+<div>
+<div class="flex items-center justify-between mb-space-md">
+<span class="font-headline-md text-headline-md text-tertiary-container font-bold">03</span>
+<span class="material-symbols-outlined text-tertiary-container text-[28px]">account_balance</span>
+</div>
+<h3 class="font-title-sm text-title-sm text-on-surface font-bold">Guidance Clearance &amp; Coordinator Review</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-space-xs leading-relaxed">
+              Coordinator Ms. Fernandez and guidance officers verify records and complete standard approvals within 48 hours.
+            </p>
+</div>
+<div class="mt-space-lg pt-space-sm font-label-sm text-label-sm text-on-surface-variant">Review queue: ~48 hrs</div>
+</div>
+<!-- Step 4 -->
+<div class="flex flex-col justify-between p-space-lg rounded-2xl bg-surface-container-lowest shadow-sm hover:shadow-md transition-shadow">
+<div>
+<div class="flex items-center justify-between mb-space-md">
+<span class="font-headline-md text-headline-md text-primary font-bold">04</span>
+<span class="material-symbols-outlined text-primary text-[28px]">star</span>
+</div>
+<h3 class="font-title-sm text-title-sm text-on-surface font-bold">Unlock Badge &amp; Set LRC Schedule</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-space-xs leading-relaxed">
+              Receive your verified Peer Tutor badge, set your free afternoon LRC study slots, and accept peer session matches.
+            </p>
+</div>
+<div class="mt-space-lg pt-space-sm font-label-sm text-label-sm text-primary font-semibold">Ready to mentor!</div>
+</div>
+</div>
+</section>
+<!-- Testimonial & Mentor Spotlight Section -->
+<section class="max-w-7xl mx-auto px-gutter py-space-xl">
+<div class="p-space-xl md:p-space-xl rounded-3xl bg-surface-container-low shadow-sm">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-center">
+<!-- Mentor Profile Card -->
+<div class="lg:col-span-5 flex flex-col items-center sm:items-start text-center sm:text-left bg-surface-container-lowest p-space-xl rounded-2xl shadow-sm">
+<div class="flex items-center gap-space-md">
+<img class="w-20 h-20 rounded-full object-cover shadow-md" data-alt="A smiling Filipino high school student named Carlo wearing a neat school uniform inside a bright modern library with books and study desks in soft focus, warmly lit by sunlight." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD_bAwYNaXaDT-QRsk4Idmx9S1g3WtPoFxLC6QYEtplyNCIVNAhS1xvI2dAA1v1tnkg-kWlbPVl5lGHwyUJfVhMqEsQAxds2QtUBtRfly8ds0C5SyZD0gqeQjxa2p02Rvj9DgLcIozNP3cn5ULbcl_OCStiA71-PwgidQioJAu1PI-cK9BUhdvcOAdz2KNH95355xNxwt1EOME5enzMv6oHWdmWUVrL6pY4GREzjUU"/>
+<div>
+<div class="flex items-center gap-space-xs">
+<h3 class="font-title-md text-title-md text-on-surface font-bold">Carlo Reyes</h3>
+<span class="material-symbols-outlined text-secondary text-[20px]" style="font-variation-settings: 'FILL' 1;">star</span>
+</div>
+<div class="font-label-md text-label-md text-on-surface-variant">Grade 11 • STEM Strand</div>
+<div class="font-label-sm text-label-sm text-primary font-semibold mt-0.5">Accredited Peer Tutor • Math &amp; Physics</div>
+</div>
+</div>
+<!-- Stats Bar -->
+<div class="grid grid-cols-2 gap-space-md w-full mt-space-lg pt-space-md">
+<div class="p-space-sm rounded-xl bg-surface-container-low text-center">
+<span class="font-headline-sm text-headline-sm text-primary-container font-bold block">34</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Sessions Logged</span>
+</div>
+<div class="p-space-sm rounded-xl bg-surface-container-low text-center">
+<span class="font-headline-sm text-headline-sm text-secondary font-bold block">4.9 / 5.0</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Peer Satisfaction</span>
+</div>
+</div>
+<div class="mt-space-md flex items-center gap-space-xs text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[16px] text-tertiary-container">location_on</span>
+<span>USPF LRC Pod Room 3 • Mon/Wed afternoons</span>
+</div>
+</div>
+<!-- Spotlight Quote & Perspective -->
+<div class="lg:col-span-7 flex flex-col">
+<span class="material-symbols-outlined text-primary-fixed-dim text-[48px] leading-none mb-space-sm">format_quote</span>
+<blockquote class="font-headline-sm text-headline-sm md:font-headline-md md:text-headline-md text-on-surface font-semibold leading-snug">
+              “Mentoring Grade 9 tutees in quadratic equations helped me prepare for my own college entrance exams while helping junior classmates gain academic confidence without anxiety.”
+            </blockquote>
+<p class="font-body-md text-body-md text-on-surface-variant mt-space-md leading-relaxed">
+              “When I started tutoring at the USPF Learning Resource Center, I realized that true leadership isn't about competing for top spots; it's about making sure no classmate gets left behind. The faculty supervision gave my parents complete peace of mind, and my service certificate counted directly toward my senior high school honors portfolio.”
+            </p>
+<div class="mt-space-md flex items-center gap-space-sm">
+<span class="inline-flex items-center gap-1 font-label-md text-label-md text-tertiary-container font-bold bg-tertiary-fixed px-space-sm py-0.5 rounded-full">
+<span class="material-symbols-outlined text-[16px]">verified</span>
+                Verified Cohort AY 2025–2026
+              </span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- FAQ Section -->
+<section class="max-w-4xl mx-auto px-gutter py-space-xl">
+<div class="flex flex-col items-center text-center mb-space-xl">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-primary font-bold">Frequently Asked Questions</span>
+<h2 class="font-headline-lg text-headline-lg text-on-surface mt-space-xs font-bold">Questions from Prospective Peer Tutors</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-space-xs">
+          Clear answers regarding academic balance, scheduling, and official school policies.
+        </p>
+</div>
+<div class="flex flex-col gap-space-md">
+<!-- FAQ 1 -->
+<div class="p-space-lg rounded-2xl bg-surface-container-lowest shadow-sm">
+<div class="flex items-start gap-space-md">
+<span class="material-symbols-outlined text-primary text-[24px] mt-0.5">schedule</span>
+<div class="flex-1">
+<h3 class="font-title-sm text-title-sm text-on-surface font-bold">How many hours per week do I need to commit?</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mt-space-xs leading-relaxed">
+                PeerLink is intentionally designed not to overwhelm your schedule. Tutors commit between <strong>2 to 4 flexible hours per week</strong>, held strictly during after-school study hall intervals (3:30 PM – 5:30 PM) on weekdays. You set your exact availability.
+              </p>
+</div>
+</div>
+</div>
+<!-- FAQ 2 -->
+<div class="p-space-lg rounded-2xl bg-surface-container-lowest shadow-sm">
+<div class="flex items-start gap-space-md">
+<span class="material-symbols-outlined text-primary text-[24px] mt-0.5">school</span>
+<div class="flex-1">
+<h3 class="font-title-sm text-title-sm text-on-surface font-bold">Can I tutor while maintaining my honors standing?</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mt-space-xs leading-relaxed">
+                Yes! Your own academics remain top priority. The PeerLink system allows you to blackout exam weeks (Prelims, Midterms, Finals) so you have zero session requests during review periods. Teaching others also reinforces core formulas and theorems.
+              </p>
+</div>
+</div>
+</div>
+<!-- FAQ 3 -->
+<div class="p-space-lg rounded-2xl bg-surface-container-lowest shadow-sm">
+<div class="flex items-start gap-space-md">
+<span class="material-symbols-outlined text-primary text-[24px] mt-0.5">save_as</span>
+<div class="flex-1">
+<h3 class="font-title-sm text-title-sm text-on-surface font-bold">Is peer tutoring paid or commercialized?</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mt-space-xs leading-relaxed">
+                No. PeerLink is an accredited <strong>strictly free and non-commercial</strong> peer assistance program of the USPF Basic Education Department. Tutors receive accredited leadership service merits, DepEd co-curricular certificates, and faculty recommendation endorsements instead of cash payments.
+              </p>
+</div>
+</div>
+</div>
+<!-- FAQ 4 -->
+<div class="p-space-lg rounded-2xl bg-surface-container-lowest shadow-sm">
+<div class="flex items-start gap-space-md">
+<span class="material-symbols-outlined text-primary text-[24px] mt-0.5">security</span>
+<div class="flex-1">
+<h3 class="font-title-sm text-title-sm text-on-surface font-bold">Where do the mentoring sessions actually happen?</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mt-space-xs leading-relaxed">
+                All confirmed sessions take place in person inside the designated PeerLink study pods at the USPF Learning Resource Center (LRC) Main Campus. Sessions are continuously chaperoned by assigned faculty coordinators and duty teachers.
+              </p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Ready to Join Bottom CTA Banner -->
+<section class="max-w-7xl mx-auto px-gutter py-space-xl mb-space-xl">
+<div class="relative overflow-hidden rounded-3xl bg-primary-container p-space-xl md:p-margin text-on-primary shadow-xl">
+<!-- Subtle background watermark / logo accent -->
+<div class="absolute -right-16 -bottom-16 w-80 h-80 opacity-10 pointer-events-none flex items-center justify-center">
+<img alt="PeerLink Embellishment" class="w-full h-full object-contain filter brightness-200" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBYwexliEiWlBUTHeYSOZLjWH0tPWNCRH9TrR606oz_ZcjJjuwdq7HFjirT2MYXEBS5orzAAg-rq2ok-L0mF-6aWRg8C4KMoqKrzxILF9oMEeR9OnzUwuxfff1doO9IaB4ziVb_Sq2D52jk1F9koBdlrNo4R9y4L6oA0CKm9R_Mgc4DiUAQepghlEqODLUlHTILFenGXvSXzkVBXIobWr1YOanpaBmyc_1HEBgzoIuER8EqnkYkqvNn"/>
+</div>
+<div class="relative z-10 max-w-3xl flex flex-col">
+<span class="inline-flex items-center gap-space-xs px-space-md py-space-xs rounded-full bg-on-primary-container/20 text-on-primary font-label-md text-label-md w-fit mb-space-md">
+<span class="material-symbols-outlined text-[16px]">groups</span>
+<span>Active Student Cohort</span>
+</span>
+<h2 class="font-headline-lg text-headline-lg md:font-display-lg md:text-display-lg font-bold leading-tight">
+            Ready to make an impact in your school community?
+          </h2>
+<p class="font-body-lg text-body-lg text-surface-container-high/90 mt-space-md leading-relaxed">
+            Join over 48 active student mentors making USPF stronger every day. Inspire your fellow JHS and SHS learners while building an outstanding leadership portfolio.
+          </p>
+<div class="mt-space-xl flex flex-wrap items-center gap-space-md">
+<a class="inline-flex items-center justify-center gap-space-sm px-space-xl py-3.5 rounded-xl bg-secondary-container text-on-secondary-container font-label-lg text-label-lg shadow-lg hover:brightness-105 transition-all duration-200 min-h-[48px] active:scale-[0.98]" data-path="tutor-application" href="#">
+<span class="material-symbols-outlined text-[22px]">how_to_reg</span>
+<span class="font-bold">Apply Now as a Peer Tutor</span>
+</a>
+<a class="inline-flex items-center justify-center gap-space-sm px-space-lg py-3.5 rounded-xl bg-on-primary/10 hover:bg-on-primary/20 text-on-primary font-label-lg text-label-lg transition-colors min-h-[48px]" href="#">
+<span class="material-symbols-outlined text-[20px]">description</span>
+<span>View Tutor Guidelines &amp; DepEd Policy</span>
+</a>
+</div>
+<div class="mt-space-xl pt-space-md flex flex-wrap items-center gap-space-lg text-on-primary-container text-label-sm font-label-sm">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">verified</span>
+              DepEd Basic Ed Recognized
+            </span>
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">security</span>
+              RA 10173 Student Data Compliant
+            </span>
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">schedule</span>
+              48-Hour Application Turnaround
+            </span>
+</div>
+</div>
+</div>
+</section>
+</div>
+</div></main><footer class="w-full bg-surface-container-low mt-margin"><div class="max-w-7xl mx-auto px-gutter py-space-xl flex flex-col md:flex-row items-center justify-between gap-space-lg text-center md:text-left"><div class="flex flex-col gap-space-xs"><div class="flex items-center justify-center md:justify-start gap-space-sm"><img alt="PeerLink Logo" class="w-auto object-contain h-8" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBOJLRNiuZDFs2aZQkaLfH6QtTPbfd1fG4pPnHXsOmJxdqQ4fVcXouiwgGzXFQv8PpG3d_z7XT-eitzUGH1iazR2ZbJTTVbbs24jAQ9KU5TbC-muSKQi0AEZ_IwjlotV0BDi0OlLZffh8rEHmJsAsCTbo5Xnge8EuQoVH3NNach9BgLhF5KykCiy2_GG9gv3CJouWszEflCLyhNrG2sgkIdzkVM3SS06rNN16KtoRkvtKtg5UzWgktx"/><span class="font-title-sm text-title-sm text-primary font-bold">USPF PeerLink</span></div><p class="font-body-sm text-body-sm text-on-surface-variant">University of Southern Philippines Foundation • Basic Education Department (JHS &amp; SHS) • Free Peer Academic Assistance Program</p></div><div class="flex flex-wrap items-center justify-center gap-space-md font-label-sm text-label-sm text-on-surface-variant"><span class="bg-surface-container px-space-md py-space-xs rounded-full text-on-surface">Republic Act 10173 Verified</span><span class="">Cebu City Campus</span><span class="">Peer-to-Peer Academic Assistance</span></div></div></footer><div class="fixed bottom-0 left-0 right-0 z-50 bg-surface/95 backdrop-blur-xl shadow-[0_-2px_10px_rgba(0,0,0,0.06)] xl:hidden"><nav class="grid grid-cols-4 h-16 max-w-md mx-auto items-center px-gutter-mobile" data-active-classes="text-primary font-semibold"><a class="flex flex-col items-center justify-center gap-1 text-on-surface-variant hover:text-on-surface min-h-[44px]" data-path="home-dashboard" href="#"><span class="material-symbols-outlined text-[22px]">home</span><span class="font-label-sm text-label-sm">Home</span></a><a class="flex flex-col items-center justify-center gap-1 text-on-surface-variant hover:text-on-surface min-h-[44px]" data-path="find-tutors" href="#"><span class="material-symbols-outlined text-[22px]">search</span><span class="font-label-sm text-label-sm">Find</span></a><a class="flex flex-col items-center justify-center gap-1 text-on-surface-variant hover:text-on-surface min-h-[44px]" data-path="my-sessions" href="#"><span class="material-symbols-outlined text-[22px]">calendar_month</span><span class="font-label-sm text-label-sm">Sessions</span></a><a class="flex flex-col items-center justify-center gap-1 text-on-surface-variant hover:text-on-surface min-h-[44px]" data-path="student-profile" href="#"><span class="material-symbols-outlined text-[22px]">person</span><span class="font-label-sm text-label-sm">Profile</span></a></nav></div>
+</body></html>
