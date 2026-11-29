@@ -20,11 +20,26 @@
 // ---------------------------------------------------------------
 import { createClient } from '@supabase/supabase-js';
 
-// Stop right away with a clear message if the .env file is missing values
-if (!process.env.SUPABASE_URL || !process.env.SUPABASE_ANON_KEY || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
-  throw new Error(
-    'Missing Supabase settings. Copy .env.example to .env and fill in SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY.'
-  );
+// The server can't work without these 3 settings from the .env file
+const requiredSettings = ['SUPABASE_URL', 'SUPABASE_ANON_KEY', 'SUPABASE_SERVICE_ROLE_KEY'];
+
+// Find the ones that are empty, or still have the example text from .env.example
+const missingSettings = requiredSettings.filter((name) => {
+  const value = process.env[name] || '';
+  return value === '' || value.includes('your-project-id');
+});
+
+// If any are missing, explain how to fix it and stop the server
+if (missingSettings.length > 0) {
+  console.error('\nThe PeerLink API cannot start yet.');
+  console.error('These settings are not filled in inside backend/.env:');
+  missingSettings.forEach((name) => console.error('  - ' + name));
+  console.error('\nHow to fix it:');
+  console.error('  1. No .env file yet? Copy .env.example and name the copy .env');
+  console.error('  2. Fill in the values from your Supabase project (see README.md, part 2).');
+  console.error('  3. Save .env, press Ctrl+C here, then run the command again.');
+  console.error('     (The server does not notice changes to .env by itself.)\n');
+  process.exit(1); // 1 means "stopped because of a problem"
 }
 
 // A server has no browser storage, so tell Supabase not to save or refresh sessions

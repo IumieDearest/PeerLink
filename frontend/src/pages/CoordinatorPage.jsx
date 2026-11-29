@@ -1,83 +1,16 @@
 // CoordinatorPage - faculty coordinator console: tutor approvals + session monitoring.
 // Route: /coordinator
-import { Link } from 'react-router-dom';
+import Navbar from '../components/Navbar.jsx';
+import BottomNav from '../components/BottomNav.jsx';
 import logoIcon from '../assets/peerlink-icon.png';
 
 export default function CoordinatorPage() {
   return (
-    <div className="bg-surface font-body-md text-on-surface antialiased">
-      <header className="fixed top-0 left-0 right-0 z-50 bg-surface/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
-        <div className="bg-surface-container-low px-gutter border-b-0 py-space-xs">
-          <div className="max-w-7xl mx-auto flex items-center justify-between font-label-sm text-label-sm text-on-surface-variant">
-            <div className="flex items-center gap-space-sm">
-              <span className="material-symbols-outlined text-[16px] text-tertiary-container">verified_user</span>
-              <span className="">Safe Student Environment • Protected by RA 10173 (Data Privacy Act)</span>
-            </div>
-            <div className="hidden md:flex items-center gap-space-md font-label-sm text-label-sm">
-              <span className="text-primary font-label-md text-label-md">USPF Basic Education</span>
-              <span className="">JHS & SHS Cebu Campus</span>
-              <span className="text-secondary font-label-md text-label-md">Strictly Non-Commercial</span>
-            </div>
-          </div>
-        </div>
-        <div className="h-20 max-w-7xl mx-auto px-gutter flex items-center justify-between gap-space-md">
-          <div className="flex items-center gap-space-lg">
-            <Link className="flex items-center gap-space-sm" to="/find-tutors">
-              <img src={logoIcon} alt="PeerLink Logo" className="h-8 w-auto object-contain" />
-              <div className="flex flex-col">
-                <span className="font-title-sm text-title-sm text-primary font-bold leading-none tracking-tight">PeerLink</span>
-                <span className="font-label-sm text-label-sm text-on-surface-variant leading-none">USPF Basic Ed</span>
-              </div>
-            </Link>
-            <nav className="hidden xl:flex items-center gap-space-xs p-space-xs bg-surface-container-low rounded-xl" data-active-classes="bg-primary-container text-on-primary font-label-md text-label-md rounded-lg shadow-sm">
-              <Link className="px-space-md py-space-sm font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors rounded-lg" data-path="find-tutors" to="/find-tutors">Find Tutors</Link>
-              <Link className="px-space-md py-space-sm font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors rounded-lg" data-path="my-sessions" to="/tutor-dashboard">My Sessions</Link>
-              <Link className="px-space-md py-space-sm font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors rounded-lg" data-path="become-a-tutor" to="/become-a-tutor">Become a Tutor</Link>
-              <Link aria-current="page" className="px-space-md py-space-sm transition-colors bg-primary-container text-on-primary font-label-md text-label-md rounded-lg shadow-sm" data-path="coordinator-portal" to="/coordinator">Coordinator Portal</Link>
-            </nav>
-          </div>
-          <div className="flex items-center gap-space-md">
-            <button aria-label="Notifications" className="relative p-space-sm rounded-full text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors flex items-center justify-center min-w-[44px] min-h-[44px]" type="button">
-              <span className="material-symbols-outlined text-[24px]">notifications</span>
-              <span className="absolute top-2 right-2 w-5 h-5 bg-error text-on-error font-label-sm text-label-sm rounded-full flex items-center justify-center ring-2 ring-surface">2</span>
-            </button>
-            <div className="flex items-center gap-space-sm pl-space-sm">
-              <div className="hidden sm:flex flex-col text-right">
-                <span className="font-label-md text-label-md text-on-surface leading-tight">Mika Santos</span>
-                <span className="font-label-sm text-label-sm text-on-surface-variant leading-tight">Grade 9 - St. Jude</span>
-              </div>
-              <div className="relative flex items-center gap-space-xs">
-                <img alt="Profile" className="w-8 h-8 rounded-full object-cover ring-2 ring-primary-container" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCYOjL24CnBRaOurx6TOh04PNkqeuxy-GFIUy9Hx5q9zNbzjDWIzRoirV36VeGQQTg13QHq5rrD6zNkuVXreKx3sKfB7vCFfEtx3xqZFDCyQy5W0sgQ7FJakW1VUABp6gB9efk0fhuRzQKFor8N_p_JCOZTSSktJVPP2n2MvVwcgqPcAom2RDZNRm_tb-J7MEd5ULurlbxmA-rc9ps-WNoXmET9IT43fEf4HDa5dpA" />
-                <div className="relative group">
-                  <button className="flex items-center gap-space-xs px-space-sm py-space-xs rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm min-h-[44px] hover:bg-primary-container hover:text-on-primary transition-colors" type="button">
-                    <span className="material-symbols-outlined text-[16px]">school</span>
-                    <span className="font-semibold">Tutee</span>
-                    <span className="material-symbols-outlined text-[16px]">arrow_drop_down</span>
-                  </button>
-                  <div className="absolute right-0 top-full mt-space-xs hidden group-hover:block group-focus-within:block w-64 bg-surface-container-lowest rounded-xl shadow-[0_12px_28px_-4px_rgba(15,23,42,0.12)] p-space-xs z-50">
-                    <div className="px-space-md py-space-xs font-label-sm text-label-sm text-on-surface-variant">Switch Role Perspective</div>
-                    <Link className="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg hover:bg-surface-container-high hover:text-on-surface text-on-surface-variant font-label-md text-label-md transition-colors" to="/tutor-dashboard">
-                      <span className="material-symbols-outlined text-[18px] text-secondary">star</span>
-                      <div className="flex flex-col">
-                        <span className="font-semibold text-on-surface">Tutor Mode</span>
-                        <span className="font-label-sm text-label-sm text-on-surface-variant">Carlo Reyes (Peer Mentor)</span>
-                      </div>
-                    </Link>
-                    <Link className="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg hover:bg-surface-container-high hover:text-on-surface text-on-surface-variant font-label-md text-label-md transition-colors" to="/coordinator">
-                      <span className="material-symbols-outlined text-[18px] text-tertiary-container">account_balance</span>
-                      <div className="flex flex-col">
-                        <span className="font-semibold text-on-surface">Coordinator View</span>
-                        <span className="font-label-sm text-label-sm text-on-surface-variant">Ms. Fernandez (Faculty)</span>
-                      </div>
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </header>
-      <main className="w-full pt-20 pb-24 md:pb-12 bg-surface min-h-[calc(100vh-280px)]">
+    // pb-16 leaves room for the phone tab bar (BottomNav). It is not needed on bigger screens.
+    <div className="pb-16 md:pb-0 bg-surface font-body-md text-on-surface antialiased">
+      {/* Shared top bar (see components/Navbar.jsx) */}
+      <Navbar role="coordinator" />
+      <main className="w-full pt-space-lg pb-12 bg-surface min-h-[calc(100vh-280px)]">
         <div className="flex flex-col w-full">
           <div className="max-w-7xl mx-auto w-full px-gutter flex flex-col gap-space-xl">
             {/* Top Coordinator Administrative Masthead */}
@@ -359,7 +292,8 @@ export default function CoordinatorPage() {
               </div>
             </div>
             {/* Secondary Section: Program Activity & Quality Monitoring Table & Charts */}
-            <div className="flex flex-col gap-space-lg">
+            {/* id="session-log": the "Session Log" link scrolls here. scroll-mt-20 leaves room for the Navbar. */}
+            <div className="scroll-mt-20 flex flex-col gap-space-lg" id="session-log">
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
                 <div className="flex flex-col gap-1">
                   <div className="flex items-center gap-space-sm">
@@ -753,26 +687,8 @@ export default function CoordinatorPage() {
           </div>
         </div>
       </footer>
-      <div className="fixed bottom-0 left-0 right-0 z-50 bg-surface/95 backdrop-blur-xl shadow-[0_-2px_10px_rgba(0,0,0,0.06)] xl:hidden">
-        <nav className="grid grid-cols-4 h-16 max-w-md mx-auto items-center px-gutter-mobile" data-active-classes="text-primary font-semibold">
-          <Link className="flex flex-col items-center justify-center gap-1 text-on-surface-variant hover:text-on-surface min-h-[44px]" to="/find-tutors">
-            <span className="material-symbols-outlined text-[22px]">home</span>
-            <span className="font-label-sm text-label-sm">Home</span>
-          </Link>
-          <Link className="flex flex-col items-center justify-center gap-1 text-on-surface-variant hover:text-on-surface min-h-[44px]" to="/find-tutors">
-            <span className="material-symbols-outlined text-[22px]">search</span>
-            <span className="font-label-sm text-label-sm">Find</span>
-          </Link>
-          <Link className="flex flex-col items-center justify-center gap-1 text-on-surface-variant hover:text-on-surface min-h-[44px]" to="/tutor-dashboard">
-            <span className="material-symbols-outlined text-[22px]">calendar_month</span>
-            <span className="font-label-sm text-label-sm">Sessions</span>
-          </Link>
-          <a className="flex flex-col items-center justify-center gap-1 text-on-surface-variant hover:text-on-surface min-h-[44px]" data-path="student-profile" href="#">
-            <span className="material-symbols-outlined text-[22px]">person</span>
-            <span className="font-label-sm text-label-sm">Profile</span>
-          </a>
-        </nav>
-      </div>
+      {/* Shared tab bar, phones only (see components/BottomNav.jsx) */}
+      <BottomNav role="coordinator" />
     </div>
   );
 }

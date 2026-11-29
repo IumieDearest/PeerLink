@@ -36,12 +36,14 @@ npm run preview  # opens the built version to double-check it
 | `/login` | `src/pages/LoginPage.jsx` | PeerLink Log In | @uspf.edu.ph email check, show/hide password, Forgot Password panel, fake login → Find Tutors |
 | `/signup` | `src/pages/SignUpPage.jsx` | PeerLink Sign Up | 3 steps, password strength + match check, grade buttons, role cards, form checks, welcome pop-up |
 | `/become-a-tutor` | `src/pages/BecomeTutorPage.jsx` | PeerLink Become a Tutor | Static info page |
-| `/find-tutors` | `src/pages/FindTutorsPage.jsx` | Tutee Home / Find Tutors | Search box filters tutor cards, grade buttons, cards open the tutor profile |
+| `/find-tutors` | `src/pages/FindTutorsPage.jsx` | Tutee Home / Find Tutors | Search box, grade menu and topic buttons filter the tutor cards, sort by rating, next session details, cards open the tutor profile or its request form |
 | `/tutors/:tutorId` | `src/pages/TutorProfilePage.jsx` | Tutor Profile / Request Session | Subject/venue dropdowns, calendar, time slots, favorites, "Request Sent" pop-up |
 | `/tutor-dashboard` | `src/pages/TutorDashboardPage.jsx` | Tutor Dashboard / Requests | Accept / reschedule / decline requests, clickable weekly availability grid, Quick Set |
 | `/coordinator` | `src/pages/CoordinatorPage.jsx` | Coordinator Portal / Tutor Approvals | Static for now |
 
-The top navigation bar links between all pages.
+The logged-in pages share one top bar (`Navbar`) and, on phones, one bottom tab bar (`BottomNav`).
+Each page passes its role (`tutee`, `tutor` or `coordinator`), which decides the links and the user shown.
+To see another role, open its page directly: `/find-tutors`, `/tutor-dashboard` or `/coordinator`.
 
 ---
 
@@ -57,7 +59,10 @@ peerlink-frontend/
 │   ├── index.css           ← Tailwind + global styles
 │   ├── pages/              ← one file per screen (see table above)
 │   ├── components/
-│   │   └── ScrollToTop.jsx ← scrolls to the top when the page changes
+│   │   ├── Navbar.jsx      ← top bar on every logged-in page
+│   │   ├── BottomNav.jsx   ← bottom tab bar (phones only)
+│   │   ├── findCurrentLink.js ← decides which nav link is highlighted
+│   │   └── ScrollToTop.jsx ← scrolls to the top (or to a #section) when a link is clicked
 │   ├── data/
 │   │   └── sampleData.js   ← FAKE data (tutors, requests, schedule) until the API exists
 │   └── assets/             ← PeerLink logo images
@@ -104,7 +109,7 @@ Find icon names at https://fonts.google.com/icons.
 - **Photos** (tutors, students, campus) still load from Stitch's image links
   (`lh3.googleusercontent.com`). They may stop working someday, so download the ones
   you want into `src/assets/` or `public/` and update the `src`.
-- The logged-in header always shows **"Mika Santos"**, and the tutor pages always show
-  **Carlo Reyes**. That's the Stitch sample data. After login works, swap in the real user.
+- The Navbar shows one fake user per role (**Mika Santos**, **Carlo Reyes** or **Ms. Fernandez**)
+  from `sampleUsers` in `sampleData.js`. After login works, swap in the real user.
 - The latest Stitch update ("update screens based on review notes") **failed to generate**
   in Stitch, so these pages are the version from before those notes.

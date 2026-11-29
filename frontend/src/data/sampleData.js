@@ -12,7 +12,42 @@
 // Keep the same field names and the pages will keep working.
 // ---------------------------------------------------------------
 
-// Tutors shown on the Find Tutors page (GET /api/tutors)
+// The logged-in user shown on the right side of the Navbar.
+// There is one fake user for each role, and the page's role picks which one to show.
+// BACKEND TODO: this will come from the logged-in user later (GET /api/auth/me).
+// Note: the API calls the name `fullName`, and roleLabel can be built from `role` + `gradeLabel`.
+export const sampleUsers = {
+  tutee: { name: 'Mika Santos', initials: 'MS', roleLabel: 'Tutee · Grade 9' },
+  tutor: { name: 'Carlo Reyes', initials: 'CR', roleLabel: 'Tutor · Grade 11' },
+  coordinator: { name: 'Ms. Fernandez', initials: 'MF', roleLabel: 'Faculty Coordinator' },
+};
+
+// The tutee's next confirmed session, shown near the top of the Find Tutors page.
+// BACKEND TODO: get this from GET /api/session-requests/mine
+// (use the earliest upcoming one with the status 'accepted').
+// The API does not have `whatToBring` yet, so it would need a new database column.
+export const nextSession = {
+  tutorName: 'Carlo Reyes',
+  subject: 'General Mathematics',
+  topic: 'Factoring Polynomials',
+  dateLabel: 'Today',
+  timeLabel: '4:30 PM',
+  length: '1 hour',
+  venue: 'JHS Library, Table 4',
+  whatToBring: 'Module 3 worksheets',
+};
+
+// Topic buttons under the search bar ("Popular this week").
+// Each one is also in at least one tutor's `lessons` list below, so it always finds someone.
+// BACKEND TODO: find the most requested topics of the week (needs a new endpoint).
+export const popularTopics = ['Quadratic Equations', 'Photosynthesis', 'Essay Writing', 'Cell Division'];
+
+// Tutors shown on the Find Tutors page (GET /api/tutors).
+// They are listed with the soonest free time first ("Available soonest").
+//   topics  = the broad subjects shown on the card
+//   lessons = smaller lessons the search bar can also find (not shown on the card)
+// BACKEND TODO: the API does not have `lessons` yet. Add it to the tutor_profiles table
+// and to the search in GET /api/tutors, or the "Popular this week" buttons will find nobody.
 export const tutors = [
   {
     id: 'carlo-reyes',
@@ -22,10 +57,11 @@ export const tutors = [
     reviewCount: 28,
     photo:
       'https://lh3.googleusercontent.com/aida-public/AB6AXuCppmjiL5yR8wqaWbxPkGjvo7bCHWrCIdyDOPpFmxYtSFLirZHUu8g2VcZsa3RV8qkvqygQC7WOO4Ft3St3G5x23XL5-_eW6C4oJXqsVxRlZdfk9qKBF9Gb44Bm5Seln-Re-BTcsrG5UlsxoLgmbflNFsEp4jK0KZLGRoHSwjuO98BfbZDeet9rLHpPL2cnH1hI0Y9fgpDftqLJGdIhpwuUuTAh20RHRds4_V9uVac',
-    // The second (colored) badge on the card
+    // The tutor's specialty badge (not shown on the simplified cards, but the API sends it too)
     specialty: { icon: 'psychology', label: 'Top Math & Science Peer', colors: 'bg-primary-fixed text-primary' },
     bio: "Patient, step-by-step explanations. Let's make math formulas actually make sense without the stress! Always happy to review foundational algebra.",
     topics: ['General Mathematics', 'Biology', 'Chemistry'],
+    lessons: ['Quadratic Equations', 'Photosynthesis', 'Cell Division'],
     openSlots: ['Today at 4:30 PM', 'Thu at 3:00 PM'],
   },
   {
@@ -39,6 +75,7 @@ export const tutors = [
     specialty: { icon: 'edit_note', label: 'Essay & Writing Specialist', colors: 'bg-tertiary-fixed text-tertiary-container' },
     bio: 'Essay structuring, book reports, and practical math calculations are my jam! We can brainstorm and outline drafts together until you feel fully prepared.',
     topics: ['Business Math', 'English Grammar', 'Filipino Panitikan'],
+    lessons: ['Essay Writing', 'Book Reports'],
     openSlots: ['Wed at 3:30 PM', 'Fri at 2:00 PM'],
   },
   {
@@ -52,11 +89,12 @@ export const tutors = [
     specialty: { icon: 'terminal', label: 'ICT & Tech Mentor', colors: 'bg-surface-container-high text-primary' },
     bio: "Just finished Grade 9 last school year so I know the current syllabus and quarterly exams inside out! Let's tackle science experiments and ICT projects easily.",
     topics: ['Junior High Science', 'Araling Panlipunan', 'ICT & Slide Design'],
+    lessons: ['Photosynthesis', 'Cell Division'],
     openSlots: ['Thu at 1:00 PM (Lunch)', 'Fri at 4:00 PM'],
   },
 ];
 
-// Grade filter buttons on the Find Tutors page
+// Choices in the grade menu on the Find Tutors page
 export const gradeFilters = ['All Grades', 'Grade 7', 'Grade 8', 'Grade 9', 'Grade 10', 'Grade 11 SHS', 'Grade 12 SHS'];
 
 // Session requests waiting for the tutor on the Tutor Dashboard

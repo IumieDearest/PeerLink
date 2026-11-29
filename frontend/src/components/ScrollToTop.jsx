@@ -4,7 +4,9 @@ import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 
 export default function ScrollToTop() {
-  const { pathname, hash } = useLocation();
+  // `key` is different every time a link is clicked, even if the URL stays the same.
+  // We watch it too, so clicking "My Schedule" a second time scrolls there again.
+  const { pathname, hash, key } = useLocation();
 
   useEffect(() => {
     if (hash) {
@@ -16,7 +18,7 @@ export default function ScrollToTop() {
       }
     }
     window.scrollTo(0, 0);
-  }, [pathname, hash]);
+  }, [pathname, hash, key]);
 
   return null;
 }

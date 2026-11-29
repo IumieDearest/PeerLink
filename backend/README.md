@@ -38,7 +38,7 @@ backend/
 
 ## 2. First-time setup
 
-You need **Node.js 18 or newer** and a free **Supabase** account (https://supabase.com).
+You need **Node.js 22 or newer** (check with `node -v`) and a free **Supabase** account (https://supabase.com).
 
 1. **Create a Supabase project** (any name, e.g. "peerlink"). Pick a region near the
    Philippines (e.g. Singapore).
@@ -62,6 +62,16 @@ You need **Node.js 18 or newer** and a free **Supabase** account (https://supaba
    ```
 
    Open http://localhost:5000/api/health. You should see `{"status":"ok", ...}`.
+
+### If something goes wrong
+
+| What you see | What it means and how to fix it |
+|---|---|
+| `Failed running 'src/server.js'. Waiting for file changes...` | The server stopped because of an error. **The real reason is in the lines above this message.** |
+| `The PeerLink API cannot start yet` | Your `.env` is missing or not filled in (step 4). After saving it, press **Ctrl+C** and run `npm run dev` again. The server doesn't notice changes to `.env` by itself. |
+| It still says settings are missing, but you filled them in | Check the file is named `.env`, not `.env.txt` (Windows hides the `.txt`), and is inside the `backend` folder. Then press **Ctrl+C** and start it again. |
+| `EADDRINUSE ... 5000` | Port 5000 is already in use, usually by another terminal running this server. Close that one first. |
+| `Seeding failed: ...` | Make sure you ran `database/schema.sql` in Supabase (step 2) and that your keys are correct. |
 
 ---
 
