@@ -35,7 +35,7 @@ export default function BecomeTutorPage() {
               </p>
               {/* Primary Action CTAs */}
               <div className="mt-space-xl flex flex-wrap items-center justify-center gap-space-md w-full sm:w-auto">
-                <Link className="inline-flex items-center justify-center gap-space-sm px-space-lg py-3 rounded-xl bg-primary-container text-on-primary font-label-lg text-label-lg shadow-md hover:bg-primary transition-all duration-200 min-h-[48px] active:scale-[0.98]" data-path="tutor-application" to="/become-a-tutor">
+                <Link className="inline-flex items-center justify-center gap-space-sm px-space-lg py-3 rounded-xl bg-primary-container text-on-primary font-label-lg text-label-lg shadow-md hover:bg-primary transition-all duration-200 min-h-[48px] active:scale-[0.98]" data-path="tutor-application" to="/become-a-tutor/apply">
                   <span className="material-symbols-outlined text-[20px]">school</span>
                   <span>Start Tutor Application</span>
                   <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
@@ -310,10 +310,10 @@ export default function BecomeTutorPage() {
                     </div>
                     <h3 className="font-title-sm text-title-sm text-on-surface font-bold">Guidance Clearance & Coordinator Review</h3>
                     <p className="font-body-sm text-body-sm text-on-surface-variant mt-space-xs leading-relaxed">
-                      Coordinator Ms. Fernandez and guidance officers verify records and complete standard approvals within 48 hours.
+                      Coordinator Ms. Fernandez and guidance officers verify records and complete standard approvals within 3 school days.
                     </p>
                   </div>
-                  <div className="mt-space-lg pt-space-sm font-label-sm text-label-sm text-on-surface-variant">Review queue: ~48 hrs</div>
+                  <div className="mt-space-lg pt-space-sm font-label-sm text-label-sm text-on-surface-variant">Review queue: ~3 school days</div>
                 </div>
                 {/* Step 4 */}
                 <div className="flex flex-col justify-between p-space-lg rounded-2xl bg-surface-container-lowest shadow-sm hover:shadow-md transition-shadow">
@@ -464,7 +464,7 @@ export default function BecomeTutorPage() {
                     Join over 48 active student mentors making USPF stronger every day. Inspire your fellow JHS and SHS learners while building an outstanding leadership portfolio.
                   </p>
                   <div className="mt-space-xl flex flex-wrap items-center gap-space-md">
-                    <Link className="inline-flex items-center justify-center gap-space-sm px-space-xl py-3.5 rounded-xl bg-secondary-container text-on-secondary-container font-label-lg text-label-lg shadow-lg hover:brightness-105 transition-all duration-200 min-h-[48px] active:scale-[0.98]" data-path="tutor-application" to="/become-a-tutor">
+                    <Link className="inline-flex items-center justify-center gap-space-sm px-space-xl py-3.5 rounded-xl bg-secondary-container text-on-secondary-container font-label-lg text-label-lg shadow-lg hover:brightness-105 transition-all duration-200 min-h-[48px] active:scale-[0.98]" data-path="tutor-application" to="/become-a-tutor/apply">
                       <span className="material-symbols-outlined text-[22px]">how_to_reg</span>
                       <span className="font-bold">Apply Now as a Peer Tutor</span>
                     </Link>
@@ -484,7 +484,7 @@ export default function BecomeTutorPage() {
                     </span>
                     <span className="flex items-center gap-1">
                       <span className="material-symbols-outlined text-[16px]">schedule</span>
-                      {' '}48-Hour Application Turnaround
+                      {' '}Reviewed Within 3 School Days
                     </span>
                   </div>
                 </div>

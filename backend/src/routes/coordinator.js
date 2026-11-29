@@ -1,16 +1,26 @@
 // routes/coordinator.js
 // ---------------------------------------------------------------
-// The Coordinator Portal. Faculty coordinators only.
+// The coordinator's Overview page. Faculty coordinators only.
 //
-//   GET   /api/coordinator/applications?status=pending   tutor applications queue
-//   PATCH /api/coordinator/applications/:id              approve or reject one
-//   GET   /api/coordinator/sessions?status=              all session requests (monitoring table)
-//   GET   /api/coordinator/stats                         numbers for the dashboard cards and chart
+//   GET /api/coordinator/applications?status=pending   the list of tutor applications
+//   GET /api/coordinator/sessions?status=              the list of sessions
+//   GET /api/coordinator/stats                         the numbers for the cards and bars
+//
+// To read or decide on ONE application, see routes/tutorApplications.js.
 // ---------------------------------------------------------------
 import express from 'express';
 import { supabase } from '../supabaseClient.js';
 import { requireLogin, requireCoordinator } from '../middleware/auth.js';
-import { isUuid, cleanText, initials, gradeLabel, timeAgo, formatDateLabel, emptySchedule } from '../helpers.js';
+import {
+  APPLICATION_COLUMNS,
+  displayStatus,
+  formatApplication,
+  formatDateLabel,
+  previousMonth,
+  quarterOf,
+  schoolLevel,
+  todayInManila,
+} from '../helpers.js';
 
 const router = express.Router();
 
@@ -20,97 +30,25 @@ router.use(requireLogin, requireCoordinator);
 
 // ---------------------------------------------------------------
 // GET /api/coordinator/applications?status=pending
-// status can be 'pending' (the default), 'approved' or 'rejected'.
+// status can be 'pending' (the default), 'approved', 'waiting', 'declined',
+// or 'all' for every application.
 // Oldest first, so applications are reviewed in the order they came in.
-// The LRN is included because coordinators are allowed to see it.
+// Same fields as `tutorApplications` in sampleData.js, plus the email, photo, grade and LRN.
 // ---------------------------------------------------------------
 router.get('/applications', async (req, res) => {
   const status = req.query.status || 'pending';
 
-  const { data: rows, error } = await supabase
+  let query = supabase
     .from('tutor_profiles')
-    .select('*, profile:profiles(full_name, email, grade, strand, lrn, photo_url, guardian_consent)')
-    .eq('status', status)
+    .select(APPLICATION_COLUMNS)
     .order('created_at', { ascending: true });
+  if (status !== 'all') {
+    query = query.eq('status', status);
+  }
+  const { data: rows, error } = await query;
   if (error) throw error;
 
-  const applications = rows.map((row) => ({
-    id: row.id,
-    name: row.profile.full_name,
-    initials: initials(row.profile.full_name),
-    email: row.profile.email,
-    photo: row.profile.photo_url,
-    grade: row.profile.grade,
-    gradeLabel: gradeLabel(row.profile.grade),
-    strand: row.profile.strand,
-    lrn: row.profile.lrn,
-    guardianConsent: row.profile.guardian_consent,
-    gwa: Number(row.gwa),
-    topics: row.topics,
-    bio: row.bio,
-    reason: row.application_reason,
-    status: row.status,
-    submittedAgo: timeAgo(row.created_at),
-    reviewNote: row.review_note,
-  }));
-
-  res.json(applications);
-});
-
-// ---------------------------------------------------------------
-// PATCH /api/coordinator/applications/:id
-// Body: { status: 'approved' }
-//       { status: 'rejected', note: 'Please raise your Math grade to 90% first.' }
-// ---------------------------------------------------------------
-router.patch('/applications/:id', async (req, res) => {
-  const newStatus = req.body.status;
-  const note = cleanText(req.body.note);
-
-  if (newStatus !== 'approved' && newStatus !== 'rejected') {
-    return res.status(400).json({ error: 'Status must be "approved" or "rejected".' });
-  }
-  // "Decline with Constructive Feedback": a rejection needs a reason
-  if (newStatus === 'rejected' && note === '') {
-    return res.status(400).json({ error: 'Please add feedback so the student knows how to improve.' });
-  }
-  if (!isUuid(req.params.id)) {
-    return res.status(404).json({ error: 'Application not found.' });
-  }
-
-  // Load the application and the student's current role
-  const { data: application, error: findError } = await supabase
-    .from('tutor_profiles')
-    .select('status, weekly_schedule, profile:profiles(role)')
-    .eq('id', req.params.id)
-    .maybeSingle();
-  if (findError) throw findError;
-  if (!application) {
-    return res.status(404).json({ error: 'Application not found.' });
-  }
-  if (application.status !== 'pending') {
-    return res.status(409).json({ error: `This application was already ${application.status}.` });
-  }
-
-  // Save the decision
-  const changes = {
-    status: newStatus,
-    review_note: note === '' ? null : note,
-    reviewed_at: new Date().toISOString(),
-  };
-  // A new tutor gets an empty availability grid to fill in
-  if (newStatus === 'approved' && !application.weekly_schedule) {
-    changes.weekly_schedule = emptySchedule();
-  }
-  const { error: updateError } = await supabase.from('tutor_profiles').update(changes).eq('id', req.params.id);
-  if (updateError) throw updateError;
-
-  // A student who signed up as "tutee" and is now approved can do both
-  if (newStatus === 'approved' && application.profile.role === 'tutee') {
-    const { error: roleError } = await supabase.from('profiles').update({ role: 'both' }).eq('id', req.params.id);
-    if (roleError) throw roleError;
-  }
-
-  res.json({ message: newStatus === 'approved' ? 'Tutor approved!' : 'Application declined.', status: newStatus });
+  res.json(rows.map(formatApplication));
 });
 
 // ---------------------------------------------------------------
@@ -146,6 +84,7 @@ router.get('/sessions', async (req, res) => {
     timeLabel: row.time_slot,
     venue: row.venue,
     status: row.status,
+    displayStatus: displayStatus(row), // 'scheduled', 'completed', 'cancelled', 'pending' or 'declined'
     rating: row.rating,
   }));
 
@@ -154,55 +93,105 @@ router.get('/sessions', async (req, res) => {
 
 // ---------------------------------------------------------------
 // GET /api/coordinator/stats
-// Returns: {
-//   pendingApplications: 3,
-//   activeTutors: 12,
-//   totalSessions: 40,
-//   sessionsByStatus: { pending: 5, accepted: 30, ... },
-//   subjectDemand: { 'Grade 9 Mathematics': 12, ... },   (for the "Subject Volume Demand" chart)
-//   averageRating: 4.8
-// }
+// Returns the same fields as `programStats` in sampleData.js:
+//   activeTutors, shsTutors, jhsTutors
+//   sessionsThisQuarter    accepted sessions in this quarter (3 months)
+//   sessionChange          percent more (or fewer, if negative) accepted sessions than last month
+//   averageRating, reviewCount
+//   topSubject, topSubjectPercent
+// plus:
+//   subjectDemand          the 5 most requested subjects (like `subjectDemand` in sampleData.js,
+//                          with a `count` too): [ { subject, count, percent }, ... ]
+//   pendingApplications, totalSessions, sessionsByStatus
 // ---------------------------------------------------------------
 router.get('/stats', async (req, res) => {
-  // { count: 'exact', head: true } asks Supabase for just the NUMBER of rows, not the rows
+  // 1. Applications waiting for a review.
+  //    { count: 'exact', head: true } asks Supabase for just the NUMBER of rows, not the rows.
   const { count: pendingApplications, error: pendingError } = await supabase
     .from('tutor_profiles')
     .select('*', { count: 'exact', head: true })
     .eq('status', 'pending');
   if (pendingError) throw pendingError;
 
-  const { count: activeTutors, error: tutorsError } = await supabase
+  // 2. Active tutors. We load their grades to count how many are in JHS and SHS.
+  const { data: tutors, error: tutorsError } = await supabase
     .from('tutor_profiles')
-    .select('*', { count: 'exact', head: true })
+    .select('id, profile:profiles(grade)')
     .eq('status', 'approved');
   if (tutorsError) throw tutorsError;
+  const shsTutors = tutors.filter((tutor) => schoolLevel(tutor.profile.grade) === 'SHS').length;
 
-  // For the rest we load a few columns of every session and count them here.
-  // (Fine for one school. A very big system would count inside the database.)
-  const { data: sessions, error: sessionsError } = await supabase.from('session_requests').select('subject, status, rating');
+  // 3. Sessions. We load a few columns of every session and count them here.
+  //    (Fine for one school. A very big system would count inside the database.)
+  const { data: sessions, error: sessionsError } = await supabase
+    .from('session_requests')
+    .select('subject, status, rating, session_date');
   if (sessionsError) throw sessionsError;
 
+  const today = todayInManila(); // e.g. '2026-11-29'
+  const thisMonth = today.slice(0, 7); // the first 7 letters, e.g. '2026-11'
+  const lastMonth = previousMonth(thisMonth);
+
   const sessionsByStatus = { pending: 0, accepted: 0, rescheduled: 0, declined: 0, canceled: 0 };
-  const subjectDemand = {};
+  const subjectCounts = {}; // e.g. { 'Grade 9 Mathematics': 12, ... }
+  let sessionsThisQuarter = 0;
+  let sessionsThisMonth = 0;
+  let sessionsLastMonth = 0;
   let ratingSum = 0;
-  let ratingCount = 0;
+  let reviewCount = 0;
 
   for (const session of sessions) {
     sessionsByStatus[session.status] += 1;
-    subjectDemand[session.subject] = (subjectDemand[session.subject] || 0) + 1;
+    subjectCounts[session.subject] = (subjectCounts[session.subject] || 0) + 1;
+
+    if (session.status === 'accepted') {
+      const month = session.session_date.slice(0, 7);
+      if (quarterOf(session.session_date) === quarterOf(today)) sessionsThisQuarter += 1;
+      if (month === thisMonth) sessionsThisMonth += 1;
+      if (month === lastMonth) sessionsLastMonth += 1;
+    }
     if (session.rating !== null) {
       ratingSum += session.rating;
-      ratingCount += 1;
+      reviewCount += 1;
     }
   }
 
+  // 4. Compare this month with last month, e.g. 10 last month and 13 now = 30 (percent more).
+  //    If last month had none, there is nothing to compare, so it stays 0
+  //    (we also can't divide by zero).
+  let sessionChange = 0;
+  if (sessionsLastMonth > 0) {
+    sessionChange = Math.round(((sessionsThisMonth - sessionsLastMonth) / sessionsLastMonth) * 100);
+  }
+
+  // 5. The 5 most requested subjects, with the most requested first.
+  //    Object.keys gives the subject names.
+  const subjectDemand = Object.keys(subjectCounts)
+    .map((subject) => ({
+      subject: subject,
+      count: subjectCounts[subject],
+      percent: Math.round((subjectCounts[subject] / sessions.length) * 100),
+    }))
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 5);
+  // The first one is the most requested. This is used if there are no sessions yet:
+  const topSubject = subjectDemand[0] || { subject: 'None yet', percent: 0 };
+
   res.json({
+    activeTutors: tutors.length,
+    shsTutors: shsTutors,
+    jhsTutors: tutors.length - shsTutors,
+    sessionsThisQuarter: sessionsThisQuarter,
+    sessionChange: sessionChange,
+    // Rounded to 2 decimals, e.g. 4.88 (0 when nobody has rated yet)
+    averageRating: reviewCount > 0 ? Math.round((ratingSum / reviewCount) * 100) / 100 : 0,
+    reviewCount: reviewCount,
+    topSubject: topSubject.subject,
+    topSubjectPercent: topSubject.percent,
+    subjectDemand: subjectDemand,
     pendingApplications: pendingApplications,
-    activeTutors: activeTutors,
     totalSessions: sessions.length,
     sessionsByStatus: sessionsByStatus,
-    subjectDemand: subjectDemand,
-    averageRating: ratingCount > 0 ? Math.round((ratingSum / ratingCount) * 10) / 10 : 0,
   });
 });
 

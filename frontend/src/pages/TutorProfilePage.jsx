@@ -4,7 +4,9 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import Navbar from '../components/Navbar.jsx';
 import BottomNav from '../components/BottomNav.jsx';
+import Toast from '../components/Toast.jsx';
 import logoIcon from '../assets/peerlink-icon.png';
+import { mySessions, tutors } from '../data/sampleData.js';
 
 // Choices for the request form. `value` is what gets saved, `label` is what the student sees.
 const subjectOptions = [
@@ -55,6 +57,7 @@ export default function TutorProfilePage() {
 
   const [isFavorite, setIsFavorite] = useState(false); // "Save to Favorites" button
   const [showConfirmation, setShowConfirmation] = useState(false); // success pop-up
+  const [toastMessage, setToastMessage] = useState(''); // small Toast message ('' = nothing is showing)
 
   // Find the full details of what is selected (for labels and the pop-up)
   const chosenSubject = subjectOptions.find((option) => option.value === subject);
@@ -70,14 +73,43 @@ export default function TutorProfilePage() {
     //     headers: { 'Content-Type': 'application/json' },
     //     body: JSON.stringify({ tutorId, subject, topic, venue, date: `2026-11-${selectedDay}`, timeSlot, notes }),
     //   });
+
+    // Add the request to our pretend database, so it shows up in My Sessions > Pending
+    const carlo = tutors.find((tutor) => tutor.id === 'carlo-reyes');
+    mySessions.push({
+      id: 'my-session-' + Date.now(), // Date.now() is always a new number, so the id is never used twice
+      status: 'pending',
+      isPast: false,
+      tutorName: carlo.name,
+      tutorInitials: 'CR',
+      tutorPhoto: carlo.photo,
+      subject: chosenSubject.label,
+      topic: topic.trim() || 'No topic yet', // used if the student left the topic empty
+      dateLabel: `${chosenDay.weekdayName}, Nov ${selectedDay}, 2026`,
+      timeLabel: timeSlot,
+      venue: chosenVenue.short,
+      proposedTime: null,
+      rating: null,
+    });
+
     setShowConfirmation(true);
+    setToastMessage('Request sent to Carlo.');
+  }
+
+  // Runs when "Save to Favorites" is pressed. Pressing it again removes the tutor.
+  // BACKEND TODO: save favorites with POST /api/favorites
+  // (and remove them with DELETE /api/favorites/:tutorId)
+  function toggleFavorite() {
+    // isFavorite still has the OLD value here, so true means we are removing the tutor
+    setToastMessage(isFavorite ? 'Carlo was removed from your favorites.' : 'Carlo was saved to your favorites.');
+    setIsFavorite(!isFavorite);
   }
 
   // Look of one day button in the calendar
   function dayClass(item) {
-    if (item.day === selectedDay) return 'py-2 rounded-lg bg-primary-container text-on-primary font-bold shadow-sm relative';
-    if (item.tutorAvailable) return 'py-2 rounded-lg bg-surface-container-high font-medium text-primary hover:bg-primary-fixed transition-colors';
-    return 'py-2 rounded-lg bg-surface-container font-medium hover:bg-primary-fixed transition-colors';
+    if (item.day === selectedDay) return 'min-h-[44px] rounded-lg bg-primary-container text-on-primary font-bold shadow-sm relative';
+    if (item.tutorAvailable) return 'min-h-[44px] rounded-lg bg-surface-container-high font-medium text-primary hover:bg-primary-fixed transition-colors';
+    return 'min-h-[44px] rounded-lg bg-surface-container font-medium hover:bg-primary-fixed transition-colors';
   }
 
   return (
@@ -87,9 +119,9 @@ export default function TutorProfilePage() {
       <Navbar role="tutee" />
       <main className="w-full pt-space-sm pb-12 bg-surface min-h-[calc(100vh-280px)]">
         <div className="flex flex-col w-full">
-          <section className="max-w-7xl mx-auto px-gutter w-full py-space-md">
-            <nav className="flex items-center gap-space-xs font-label-sm text-label-sm text-on-surface-variant overflow-x-auto whitespace-nowrap py-space-xs">
-              <Link className="hover:text-primary transition-colors flex items-center gap-1" data-path="find-tutors" to="/find-tutors">
+          <section className="max-w-[1200px] mx-auto px-gutter-mobile md:px-gutter w-full py-space-md">
+            <nav className="flex items-center gap-space-xs font-label-md text-label-md text-on-surface-variant overflow-x-auto whitespace-nowrap py-space-xs">
+              <Link className="min-h-[44px] hover:text-primary transition-colors flex items-center gap-1" data-path="find-tutors" to="/find-tutors">
                 <span className="material-symbols-outlined text-[16px]">school</span>
                 {' '}Find Tutors
               </Link>
@@ -98,29 +130,29 @@ export default function TutorProfilePage() {
               <span className="material-symbols-outlined text-[14px] text-outline">chevron_right</span>
               <span className="text-primary font-semibold">Carlo Reyes (Grade 11 STEM)</span>
               <span className="material-symbols-outlined text-[14px] text-outline">chevron_right</span>
-              <span className="bg-primary-fixed text-on-primary-fixed-variant px-space-xs py-0.5 rounded-full font-label-sm text-label-sm">Request Session</span>
+              <span className="bg-primary-fixed text-on-primary-fixed-variant px-space-xs py-0.5 rounded-full font-label-md text-label-md">Request Session</span>
             </nav>
           </section>
-          <section className="max-w-7xl mx-auto px-gutter w-full pb-space-lg">
-            <div className="bg-surface-container-lowest rounded-xl shadow-md p-space-lg relative overflow-hidden">
+          <section className="max-w-[1200px] mx-auto px-gutter-mobile md:px-gutter w-full pb-space-lg">
+            <div className="bg-surface-container-lowest rounded-xl shadow-md p-space-md md:p-space-lg relative overflow-hidden">
               <div className="absolute -right-12 -top-12 w-64 h-64 rounded-full bg-primary-fixed/30 pointer-events-none blur-3xl"></div>
               <div className="flex flex-col lg:flex-row gap-space-lg items-start relative z-10">
                 <div className="relative shrink-0">
                   <div className="w-28 h-28 lg:w-36 lg:h-36 rounded-xl overflow-hidden bg-surface-container shadow-sm relative">
                     <img className="w-full h-full object-cover" data-alt="A warm, approachable portrait of a male Filipino high school student in a crisp white USPF senior high school uniform collar, smiling authentically, holding a clean STEM notebook. Soft natural lighting in an academic collegiate library background with deep navy accents." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDE3m36iaBD8Vs5q48pRBoRTyUm-e-IP-5LiJshukrGlVih4e3UpHXeYmuzWLd3i-1JrU24oCLrsJ4TqCbK-4GfAQWXxwvxUijt1OuKH0SER4pxjCj-HBZ4x0d91sG_nTvgkVQ2z3cPD_9YmtC4seASCtRSoXVHbwK2Q7qqGUgEKI9mrlWTD1cF7xQzNHxdrgNWSDKBr8BY5LAXR5y08wEGhtbyMDWIgm3sY1MxKO8" />
                   </div>
-                  <div className="absolute -bottom-2 -right-2 bg-secondary-container text-on-secondary-fixed px-space-xs py-0.5 rounded-full shadow-sm flex items-center gap-0.5 font-label-sm text-label-sm font-bold">
+                  <div className="absolute -bottom-2 -right-2 bg-secondary-container text-on-secondary-fixed px-space-xs py-0.5 rounded-full shadow-sm flex items-center gap-0.5 font-label-md text-label-md font-bold">
                     <span className="material-symbols-outlined text-[14px]" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
                     <span className="">4.9</span>
                   </div>
                 </div>
                 <div className="flex-1 flex flex-col gap-space-xs min-w-0">
                   <div className="flex flex-wrap items-center gap-space-xs">
-                    <div className="inline-flex items-center gap-space-xs bg-tertiary-fixed text-on-tertiary-fixed px-space-sm py-1 rounded-full font-label-sm text-label-sm">
+                    <div className="inline-flex items-center gap-space-xs bg-tertiary-fixed text-on-tertiary-fixed px-space-sm py-1 rounded-full font-label-md text-label-md">
                       <span className="material-symbols-outlined text-[15px]" style={{ fontVariationSettings: "'FILL' 1" }}>verified</span>
                       <span className="">USPF Verified Peer Tutor • Approved by Ms. Fernandez</span>
                     </div>
-                    <span className="bg-secondary-fixed text-on-secondary-fixed-variant px-space-sm py-1 rounded-full font-label-sm text-label-sm font-semibold">Senior High Tutor</span>
+                    <span className="bg-secondary-fixed text-on-secondary-fixed-variant px-space-sm py-1 rounded-full font-label-md text-label-md font-semibold">Senior High Tutor</span>
                   </div>
                   <div className="flex flex-col sm:flex-row sm:items-baseline gap-space-xs sm:gap-space-md">
                     <h1 className="font-headline-lg text-headline-lg text-primary tracking-tight">Carlo Reyes</h1>
@@ -130,21 +162,21 @@ export default function TutorProfilePage() {
                     "Hey! I know Grade 9 and 10 Math can get intimidating, especially quadratic equations and factoring. I break topics down into visual shortcuts and practice questions. Non-judgmental, safe, and friendly peer study!"
                   </p>
                   <div className="flex flex-wrap items-center gap-space-xs pt-space-xs">
-                    <span className="font-label-sm text-label-sm text-outline font-semibold uppercase tracking-wider">Strengths:</span>
-                    <span className="bg-surface-container text-primary font-label-sm text-label-sm px-space-sm py-1 rounded-lg flex items-center gap-1">
+                    <span className="font-label-md text-label-md text-on-surface-variant font-semibold uppercase tracking-wider">Strengths:</span>
+                    <span className="bg-surface-container text-primary font-label-md text-label-md px-space-sm py-1 rounded-lg flex items-center gap-1">
                       <span className="material-symbols-outlined text-[15px]">psychology</span>
                       {' '}Patient Explainer
                     </span>
-                    <span className="bg-surface-container text-primary font-label-sm text-label-sm px-space-sm py-1 rounded-lg flex items-center gap-1">
+                    <span className="bg-surface-container text-primary font-label-md text-label-md px-space-sm py-1 rounded-lg flex items-center gap-1">
                       <span className="material-symbols-outlined text-[15px]">auto_stories</span>
                       {' '}Visual Notes Provided
                     </span>
-                    <span className="bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm px-space-sm py-1 rounded-lg flex items-center gap-1 font-semibold">
+                    <span className="bg-secondary-fixed text-on-secondary-fixed-variant font-label-md text-label-md px-space-sm py-1 rounded-lg flex items-center gap-1 font-semibold">
                       <span className="material-symbols-outlined text-[15px]" style={{ fontVariationSettings: "'FILL' 1" }}>workspace_premium</span>
                       {' '}Honor Student
                     </span>
                   </div>
-                  <div className="flex flex-wrap gap-space-sm pt-space-xs text-on-surface-variant font-label-sm text-label-sm">
+                  <div className="flex flex-wrap gap-space-sm pt-space-xs text-on-surface-variant font-label-md text-label-md">
                     <span className="flex items-center gap-1">
                       <span className="material-symbols-outlined text-[16px] text-tertiary-container">library_books</span>
                       {' '}General Mathematics, Pre-Calculus, General Biology
@@ -154,29 +186,29 @@ export default function TutorProfilePage() {
                 <div className="w-full lg:w-auto shrink-0 bg-surface-container-low rounded-xl p-space-md flex flex-row lg:flex-col justify-between items-center gap-space-md shadow-sm">
                   <div className="flex flex-col items-center text-center">
                     <span className="font-headline-md text-headline-md text-primary font-bold">34</span>
-                    <span className="font-label-sm text-label-sm text-on-surface-variant">Completed Sessions</span>
+                    <span className="font-label-md text-label-md text-on-surface-variant">Completed Sessions</span>
                   </div>
                   <div className="w-px h-8 lg:w-full lg:h-px bg-surface-variant"></div>
                   <div className="flex flex-col items-center text-center">
                     <span className="font-headline-md text-headline-md text-tertiary-container font-bold">100%</span>
-                    <span className="font-label-sm text-label-sm text-on-surface-variant">On-Time Attendance</span>
+                    <span className="font-label-md text-label-md text-on-surface-variant">On-Time Attendance</span>
                   </div>
                   <div className="w-px h-8 lg:w-full lg:h-px bg-surface-variant"></div>
                   <div className="flex flex-col items-center text-center">
-                    <span className="font-headline-md text-headline-md text-secondary font-bold">4.9 ★</span>
-                    <span className="font-label-sm text-label-sm text-on-surface-variant">28 Peer Reviews</span>
+                    <span className="font-headline-md text-headline-md text-secondary font-bold whitespace-nowrap">4.9 ★</span>
+                    <span className="font-label-md text-label-md text-on-surface-variant">28 Peer Reviews</span>
                   </div>
                 </div>
               </div>
             </div>
           </section>
-          <section className="max-w-7xl mx-auto px-gutter w-full pb-space-xl">
+          <section className="max-w-[1200px] mx-auto px-gutter-mobile md:px-gutter w-full pb-space-xl">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
               <div className="lg:col-span-5 flex flex-col gap-space-lg">
-                <div className="bg-surface-container-lowest rounded-xl shadow-md p-space-lg flex flex-col gap-space-md">
+                <div className="bg-surface-container-lowest rounded-xl shadow-md p-space-md md:p-space-lg flex flex-col gap-space-md">
                   <div className="flex items-center justify-between">
                     <h2 className="font-title-md text-title-md text-primary">Tutee Feedback & Ratings</h2>
-                    <span className="bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm px-space-sm py-0.5 rounded-full font-bold">28 Reviews</span>
+                    <span className="bg-primary-fixed text-on-primary-fixed-variant font-label-md text-label-md px-space-sm py-0.5 rounded-full font-bold whitespace-nowrap">28 Reviews</span>
                   </div>
                   <div className="flex items-center gap-space-md p-space-md bg-surface-container-low rounded-xl">
                     <div className="flex flex-col items-center">
@@ -188,24 +220,24 @@ export default function TutorProfilePage() {
                         <span className="material-symbols-outlined text-[16px]" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
                         <span className="material-symbols-outlined text-[16px]" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
                       </div>
-                      <span className="font-label-sm text-label-sm text-on-surface-variant mt-0.5">Overall Rating</span>
+                      <span className="font-label-md text-label-md text-on-surface-variant mt-0.5">Overall Rating</span>
                     </div>
                     <div className="flex-1 flex flex-col gap-1.5 min-w-0">
-                      <div className="flex items-center gap-space-xs font-label-sm text-label-sm">
+                      <div className="flex items-center gap-space-xs font-label-md text-label-md">
                         <span className="w-12 text-on-surface-variant">5 stars</span>
                         <div className="flex-1 h-2 rounded-full bg-surface-container overflow-hidden">
                           <div className="bg-primary-container h-full rounded-full" style={{ width: "92%" }}></div>
                         </div>
                         <span className="w-8 text-right font-medium text-on-surface">92%</span>
                       </div>
-                      <div className="flex items-center gap-space-xs font-label-sm text-label-sm">
+                      <div className="flex items-center gap-space-xs font-label-md text-label-md">
                         <span className="w-12 text-on-surface-variant">4 stars</span>
                         <div className="flex-1 h-2 rounded-full bg-surface-container overflow-hidden">
                           <div className="bg-primary-fixed-dim h-full rounded-full" style={{ width: "8%" }}></div>
                         </div>
                         <span className="w-8 text-right font-medium text-on-surface">8%</span>
                       </div>
-                      <div className="flex items-center gap-space-xs font-label-sm text-label-sm opacity-40">
+                      <div className="flex items-center gap-space-xs font-label-md text-label-md">
                         <span className="w-12 text-on-surface-variant">3 stars</span>
                         <div className="flex-1 h-2 rounded-full bg-surface-container"></div>
                         <span className="w-8 text-right font-medium text-on-surface">0%</span>
@@ -216,13 +248,13 @@ export default function TutorProfilePage() {
                     <div className="p-space-md rounded-xl bg-surface-container-low flex flex-col gap-space-xs shadow-sm">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-space-xs">
-                          <span className="w-8 h-8 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-md text-label-md flex items-center justify-center font-bold">MS</span>
+                          <span className="w-8 h-8 shrink-0 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-md text-label-md flex items-center justify-center font-bold">MS</span>
                           <div className="flex flex-col">
                             <span className="font-title-sm text-title-sm text-on-surface">Grade 9 Tutee</span>
-                            <span className="font-label-sm text-label-sm text-on-surface-variant">Mathematics 9 • Nov 2026</span>
+                            <span className="font-label-md text-label-md text-on-surface-variant">Mathematics 9 • Nov 2026</span>
                           </div>
                         </div>
-                        <div className="flex text-secondary-container">
+                        <div className="shrink-0 flex text-secondary-container">
                           <span className="material-symbols-outlined text-[14px]" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
                           <span className="material-symbols-outlined text-[14px]" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
                           <span className="material-symbols-outlined text-[14px]" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
@@ -233,7 +265,7 @@ export default function TutorProfilePage() {
                       <p className="font-body-sm text-body-sm text-on-surface mt-1 italic">
                         "Kuya Carlo helped me pass our 2nd Periodical Exam in Math! Very patient and didn't make me feel shy."
                       </p>
-                      <div className="flex items-center gap-1 font-label-sm text-label-sm text-tertiary-container mt-1">
+                      <div className="flex items-center gap-1 font-label-md text-label-md text-tertiary-container mt-1">
                         <span className="material-symbols-outlined text-[14px]">task_alt</span>
                         {' '}Verified completed library session
                       </div>
@@ -241,13 +273,13 @@ export default function TutorProfilePage() {
                     <div className="p-space-md rounded-xl bg-surface-container-low flex flex-col gap-space-xs shadow-sm">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-space-xs">
-                          <span className="w-8 h-8 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-md text-label-md flex items-center justify-center font-bold">JR</span>
+                          <span className="w-8 h-8 shrink-0 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-md text-label-md flex items-center justify-center font-bold">JR</span>
                           <div className="flex flex-col">
                             <span className="font-title-sm text-title-sm text-on-surface">Grade 10 Tutee</span>
-                            <span className="font-label-sm text-label-sm text-on-surface-variant">Pre-Calculus Foundations • Oct 2026</span>
+                            <span className="font-label-md text-label-md text-on-surface-variant">Pre-Calculus Foundations • Oct 2026</span>
                           </div>
                         </div>
-                        <div className="flex text-secondary-container">
+                        <div className="shrink-0 flex text-secondary-container">
                           <span className="material-symbols-outlined text-[14px]" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
                           <span className="material-symbols-outlined text-[14px]" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
                           <span className="material-symbols-outlined text-[14px]" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
@@ -258,7 +290,7 @@ export default function TutorProfilePage() {
                       <p className="font-body-sm text-body-sm text-on-surface mt-1 italic">
                         "Clear diagrams and step-by-step guidance. Makes tricky factoring formulas super straightforward to memorize."
                       </p>
-                      <div className="flex items-center gap-1 font-label-sm text-label-sm text-tertiary-container mt-1">
+                      <div className="flex items-center gap-1 font-label-md text-label-md text-tertiary-container mt-1">
                         <span className="material-symbols-outlined text-[14px]">task_alt</span>
                         {' '}Verified completed atrium kiosk session
                       </div>
@@ -266,7 +298,7 @@ export default function TutorProfilePage() {
                   </div>
                   <div className="p-space-md rounded-xl bg-surface-container flex items-center gap-space-sm text-on-surface-variant">
                     <span className="material-symbols-outlined text-primary text-[20px] shrink-0">workspace_premium</span>
-                    <div className="flex flex-col font-label-sm text-label-sm">
+                    <div className="flex flex-col font-label-md text-label-md">
                       <span className="font-semibold text-primary">Coordinator Supervised</span>
                       <span className="">
                         All student tutors are monitored by USPF Basic Education faculty to maintain instructional quality and child protection.
@@ -274,7 +306,7 @@ export default function TutorProfilePage() {
                     </div>
                   </div>
                 </div>
-                <div className="bg-surface-container-lowest rounded-xl shadow-md p-space-lg flex flex-col gap-space-sm">
+                <div className="bg-surface-container-lowest rounded-xl shadow-md p-space-md md:p-space-lg flex flex-col gap-space-sm">
                   <div className="flex items-center gap-space-sm text-primary">
                     <span className="material-symbols-outlined text-[20px]">local_library</span>
                     <h3 className="font-title-sm text-title-sm font-semibold">Tutor Campus Availability</h3>
@@ -285,7 +317,7 @@ export default function TutorProfilePage() {
                   <div className="mt-space-xs rounded-xl overflow-hidden shadow-sm relative h-36">
                     <img className="w-full h-full object-cover" data-alt="Interior architectural view of the modern, well-lit USPF high school library study tables and quiet collaborative commons with book shelves, large glass windows, and students reviewing notes in school uniform." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDie6dXgNJyQ1dqlXHPdT0FEwr1aOLlNkU5kg1CnqNns7QYKI2BuqoRdI7ob7fSQotR27axkXfMstSNpJnBnlKa0sljb8Jq-n1uJYxTq5LbJygFuy_35YeKrAdkFdFB-kNv7pTWPIIO-MtXFlCRvnHvTKyvh4vdNyvVJgakWpADjZLDK5JTsaoarcLnq5nQovYEhHCsiNAFuV-m_kxtoZvgroIKh7GYYr63hN88SDE" />
                     <div className="absolute inset-0 bg-gradient-to-t from-primary/80 via-transparent to-transparent flex items-end p-space-sm">
-                      <span className="text-on-primary font-label-sm text-label-sm font-medium flex items-center gap-1">
+                      <span className="text-on-primary font-label-md text-label-md font-medium flex items-center gap-1">
                         <span className="material-symbols-outlined text-[14px]">place</span>
                         {' '}Designated Safe Peer Zone: JHS Resource Center
                       </span>
@@ -296,7 +328,7 @@ export default function TutorProfilePage() {
               {/* id="request-session": the "Request session" buttons on Find Tutors scroll here.
                   scroll-mt-20 leaves room for the Navbar. */}
               <div className="scroll-mt-20 lg:col-span-7 flex flex-col gap-space-lg" id="request-session">
-                <div className="bg-surface-container-lowest rounded-xl shadow-md p-space-lg lg:p-space-xl flex flex-col gap-space-lg">
+                <div className="bg-surface-container-lowest rounded-xl shadow-md p-space-md md:p-space-lg lg:p-space-xl flex flex-col gap-space-lg">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-space-xs pb-space-xs">
                     <div>
                       <div className="flex items-center gap-space-xs">
@@ -305,7 +337,7 @@ export default function TutorProfilePage() {
                       </div>
                       <p className="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Connecting Mika Santos (Grade 9) with Carlo Reyes (Grade 11 STEM)</p>
                     </div>
-                    <div className="flex items-center gap-1.5 bg-primary-fixed/50 text-on-primary-fixed-variant px-space-sm py-1 rounded-full font-label-sm text-label-sm self-start sm:self-auto">
+                    <div className="flex items-center gap-1.5 bg-primary-fixed/50 text-on-primary-fixed-variant px-space-sm py-1 rounded-full font-label-md text-label-md self-start sm:self-auto">
                       <span className="material-symbols-outlined text-[14px]">schedule</span>
                       <span className="">1 Hour Session</span>
                     </div>
@@ -314,7 +346,7 @@ export default function TutorProfilePage() {
                     <div className="flex flex-col gap-1.5">
                       <label className="font-label-md text-label-md text-on-surface font-semibold flex items-center justify-between" htmlFor="subject-select">
                         <span className="">Select Subject</span>
-                        <span className="text-primary font-label-sm text-label-sm">Matches Carlo's STEM Expertise</span>
+                        <span className="text-primary font-label-md text-label-md">Matches Carlo's STEM Expertise</span>
                       </label>
                       <div className="relative">
                         <select className="w-full h-12 bg-surface-container-lowest text-on-surface font-body-md text-body-md rounded-xl px-space-md pr-10 shadow-sm appearance-none cursor-pointer focus:outline-none focus:bg-surface-container-low transition-colors" id="subject-select" value={subject} onChange={(event) => setSubject(event.target.value)}>
@@ -327,8 +359,8 @@ export default function TutorProfilePage() {
                     </div>
                     <div className="flex flex-col gap-1.5">
                       <label className="font-label-md text-label-md text-on-surface font-semibold" htmlFor="topic-input">Specific Topic or Struggle Area</label>
-                      <input className="w-full h-12 bg-surface-container-lowest text-on-surface font-body-md text-body-md rounded-xl px-space-md shadow-sm focus:outline-none focus:bg-surface-container-low transition-colors" id="topic-input" placeholder="e.g., Factoring quadratic trinomials and word problems" type="text" value={topic} onChange={(event) => setTopic(event.target.value)} />
-                      <div className="flex items-center gap-1.5 font-label-sm text-label-sm text-on-surface-variant bg-surface-container-low p-space-xs rounded-lg mt-0.5">
+                      <input className="w-full h-12 bg-surface-container-lowest text-on-surface font-body-md text-body-md rounded-xl px-space-md shadow-sm focus:outline-none placeholder:text-on-surface-variant focus:bg-surface-container-low transition-colors" id="topic-input" placeholder="e.g., Factoring quadratic trinomials and word problems" type="text" value={topic} onChange={(event) => setTopic(event.target.value)} />
+                      <div className="flex items-center gap-1.5 font-label-md text-label-md text-on-surface-variant bg-surface-container-low p-space-xs rounded-lg mt-0.5">
                         <span className="material-symbols-outlined text-[16px] text-tertiary-container shrink-0">tips_and_updates</span>
                         <span className="">
                           Tell Carlo what you want to focus on so he can prepare practice sheets and visual materials.
@@ -338,7 +370,7 @@ export default function TutorProfilePage() {
                     <div className="flex flex-col gap-1.5">
                       <label className="font-label-md text-label-md text-on-surface font-semibold flex items-center justify-between" htmlFor="venue-select">
                         <span className="">Campus Safe Study Venue</span>
-                        <span className="text-tertiary-container font-label-sm text-label-sm flex items-center gap-1">
+                        <span className="text-tertiary-container font-label-md text-label-md flex items-center gap-1">
                           <span className="material-symbols-outlined text-[14px]">security</span>
                           {' '}USPF Monitored
                         </span>
@@ -354,27 +386,27 @@ export default function TutorProfilePage() {
                     </div>
                     <div className="flex flex-col gap-space-xs">
                       <span className="font-label-md text-label-md text-on-surface font-semibold">Select Session Date</span>
-                      <div className="bg-surface-container-low p-space-md rounded-xl flex flex-col gap-space-sm shadow-sm">
+                      <div className="bg-surface-container-low p-space-sm sm:p-space-md rounded-xl flex flex-col gap-space-sm shadow-sm">
                         <div className="flex items-center justify-between font-label-md text-label-md text-primary font-semibold">
                           <span className="">November 2026</span>
                           <div className="flex items-center gap-1">
-                            <button aria-label="Previous month" className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-surface-container transition-colors text-on-surface-variant min-w-[32px] min-h-[32px]" type="button">
+                            <button aria-label="Previous month" className="w-11 h-11 rounded-lg flex items-center justify-center hover:bg-surface-container transition-colors text-on-surface-variant" type="button">
                               <span className="material-symbols-outlined text-[18px]">chevron_left</span>
                             </button>
-                            <button aria-label="Next month" className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-surface-container transition-colors text-on-surface-variant min-w-[32px] min-h-[32px]" type="button">
+                            <button aria-label="Next month" className="w-11 h-11 rounded-lg flex items-center justify-center hover:bg-surface-container transition-colors text-on-surface-variant" type="button">
                               <span className="material-symbols-outlined text-[18px]">chevron_right</span>
                             </button>
                           </div>
                         </div>
-                        <div className="grid grid-cols-7 gap-1 text-center font-label-sm text-label-sm text-on-surface-variant">
+                        <div className="grid grid-cols-7 gap-1 text-center font-label-md text-label-md text-on-surface-variant">
                           {/* Weekday letters */}
                           {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((letter, index) => (
-                            <span key={index} className={index === 2 || index === 4 ? 'py-1 font-semibold text-primary' : 'py-1 text-outline'}>{letter}</span>
+                            <span key={index} className={index === 2 || index === 4 ? 'py-1 font-semibold text-primary' : 'py-1'}>{letter}</span>
                           ))}
-                          {/* Day buttons (weekends and past days can't be picked) */}
+                          {/* Day buttons. Weekends and past days can't be picked, so they are crossed out. */}
                           {calendarDays.map((item) =>
                             item.isWeekend || item.isPast ? (
-                              <span key={item.day} className="py-2 opacity-30">{item.day}</span>
+                              <span key={item.day} className="min-h-[44px] flex items-center justify-center line-through">{item.day}</span>
                             ) : (
                               <button key={item.day} className={dayClass(item)} type="button" onClick={() => setSelectedDay(item.day)}>
                                 {item.day}
@@ -383,7 +415,7 @@ export default function TutorProfilePage() {
                             )
                           )}
                         </div>
-                        <div className="flex items-center justify-between font-label-sm text-label-sm pt-space-xs text-on-surface-variant">
+                        <div className="flex items-center justify-between font-label-md text-label-md pt-space-xs text-on-surface-variant">
                           <div className="flex items-center gap-1.5">
                             <span className="w-2.5 h-2.5 rounded-full bg-primary-container"></span>
                             <span className="font-semibold text-primary">{chosenDay.weekdayName}, Nov {selectedDay} (Selected)</span>
@@ -415,7 +447,7 @@ export default function TutorProfilePage() {
                                 <span className={`material-symbols-outlined text-[18px] ${isChosen ? '' : 'text-outline'}`}>alarm</span>
                                 {' '}{slot.value}
                               </div>
-                              <span className={`font-label-sm text-label-sm mt-0.5 ${isChosen ? 'font-medium text-primary' : 'text-on-surface-variant'}`}>{slot.note}</span>
+                              <span className={`font-label-md text-label-md mt-0.5 ${isChosen ? 'font-medium text-primary' : 'text-on-surface-variant'}`}>{slot.note}</span>
                               {isChosen && <span className="w-2 h-2 rounded-full bg-secondary-container absolute top-2 right-2"></span>}
                             </label>
                           );
@@ -425,9 +457,9 @@ export default function TutorProfilePage() {
                     <div className="flex flex-col gap-1.5">
                       <label className="font-label-md text-label-md text-on-surface font-semibold flex items-center justify-between" htmlFor="learning-goal">
                         <span className="">Notes & Target Goal for Carlo</span>
-                        <span className="font-label-sm text-label-sm text-outline">Optional but recommended</span>
+                        <span className="font-label-md text-label-md text-on-surface-variant">Optional but recommended</span>
                       </label>
-                      <textarea className="w-full bg-surface-container-lowest text-on-surface font-body-md text-body-md rounded-xl p-space-md shadow-sm focus:outline-none focus:bg-surface-container-low transition-colors resize-none" id="learning-goal" rows="3" placeholder="e.g. I have a quiz this Friday on quadratic formulas and I get confused with the signs (+ and -)." value={notes} onChange={(event) => setNotes(event.target.value)} />
+                      <textarea className="w-full bg-surface-container-lowest text-on-surface font-body-md text-body-md rounded-xl p-space-md shadow-sm focus:outline-none placeholder:text-on-surface-variant focus:bg-surface-container-low transition-colors resize-none" id="learning-goal" rows="3" placeholder="e.g. I have a quiz this Friday on quadratic formulas and I get confused with the signs (+ and -)." value={notes} onChange={(event) => setNotes(event.target.value)} />
                     </div>
                     <div className="p-space-md rounded-xl bg-surface-container flex items-start gap-space-sm text-on-surface">
                       <span className="material-symbols-outlined text-secondary text-[22px] shrink-0 mt-0.5" style={{ fontVariationSettings: "'FILL' 1" }}>volunteer_activism</span>
@@ -446,15 +478,14 @@ export default function TutorProfilePage() {
                       <button
                         className={`min-h-[48px] rounded-xl px-space-lg py-space-sm font-title-sm text-title-sm font-semibold transition-colors flex items-center justify-center gap-space-xs ${isFavorite ? 'bg-secondary-fixed text-on-secondary-fixed-variant' : 'bg-surface-container hover:bg-surface-container-high text-on-surface-variant'}`}
                         id="fav-btn"
-                        // BACKEND TODO: save favorites with POST /api/favorites
-                        onClick={() => setIsFavorite(!isFavorite)}
+                        onClick={toggleFavorite}
                         type="button"
                       >
                         <span className="material-symbols-outlined text-[20px]" style={{ fontVariationSettings: "'FILL' 1" }}>{isFavorite ? 'bookmark_added' : 'bookmark_add'}</span>
                         <span>{isFavorite ? 'Saved to Favorites' : 'Save to Favorites'}</span>
                       </button>
                     </div>
-                    <div className="flex items-center gap-space-xs font-label-sm text-label-sm text-on-surface-variant justify-center text-center pt-space-xs">
+                    <div className="flex items-center gap-space-xs font-label-md text-label-md text-on-surface-variant justify-center text-center pt-space-xs">
                       <span className="material-symbols-outlined text-[16px] text-tertiary-container">schedule</span>
                       <span className="">
                         Tutor usually responds within 2-4 hours. You'll be notified via your USPF student portal.
@@ -465,10 +496,11 @@ export default function TutorProfilePage() {
               </div>
             </div>
           </section>
-          {/* Success pop-up after sending the request */}
+          {/* Success pop-up after sending the request.
+              On phones, "pb-36" leaves space below it so the Toast doesn't cover its buttons. */}
           {showConfirmation && (
-          <div className="fixed inset-0 z-50 bg-inverse-surface/60 backdrop-blur-sm flex items-center justify-center p-gutter" id="confirmation-modal">
-            <div className="bg-surface-container-lowest max-w-lg w-full rounded-xl shadow-xl p-space-xl flex flex-col gap-space-md relative overflow-hidden">
+          <div className="fixed inset-0 z-50 bg-inverse-surface/60 backdrop-blur-sm flex items-center justify-center p-gutter-mobile pb-36 md:p-gutter" id="confirmation-modal">
+            <div className="bg-surface-container-lowest max-w-lg w-full rounded-xl shadow-xl p-space-md md:p-space-xl flex flex-col gap-space-sm md:gap-space-md relative overflow-hidden">
               <div className="w-16 h-16 rounded-full bg-tertiary-fixed text-on-tertiary-fixed flex items-center justify-center mx-auto shadow-sm">
                 <span className="material-symbols-outlined text-[36px]" style={{ fontVariationSettings: "'FILL' 1" }}>check_circle</span>
               </div>
@@ -496,8 +528,9 @@ export default function TutorProfilePage() {
                   <span className="text-secondary font-semibold">Pending Peer Confirmation</span>
                 </div>
               </div>
-              <div className="flex flex-col sm:flex-row gap-space-sm pt-space-xs">
-                <Link className="flex-1 min-h-[44px] bg-primary-container text-on-primary hover:bg-primary rounded-xl px-space-md py-space-sm font-label-md text-label-md font-semibold text-center flex items-center justify-center transition-colors" to="/find-tutors">View in My Sessions</Link>
+              {/* "state" sends extra information to the next page. Here, it says which tab to open. */}
+              <div className="flex gap-space-sm pt-space-xs">
+                <Link className="flex-1 min-h-[44px] bg-primary-container text-on-primary hover:bg-primary rounded-xl px-space-md py-space-sm font-label-md text-label-md font-semibold text-center flex items-center justify-center transition-colors" state={{ tab: 'pending' }} to="/my-sessions">View in My Sessions</Link>
                 <button className="min-h-[44px] bg-surface-container hover:bg-surface-container-high text-on-surface rounded-xl px-space-md py-space-sm font-label-md text-label-md font-semibold transition-colors" onClick={() => setShowConfirmation(false)} type="button">Close</button>
               </div>
             </div>
@@ -506,7 +539,7 @@ export default function TutorProfilePage() {
         </div>
       </main>
       <footer className="w-full bg-surface-container-low mt-margin">
-        <div className="max-w-7xl mx-auto px-gutter py-space-xl flex flex-col md:flex-row items-center justify-between gap-space-lg text-center md:text-left">
+        <div className="max-w-[1200px] mx-auto px-gutter-mobile md:px-gutter py-space-xl flex flex-col md:flex-row items-center justify-between gap-space-lg text-center md:text-left">
           <div className="flex flex-col gap-space-xs">
             <div className="flex items-center justify-center md:justify-start gap-space-sm">
               <img alt="PeerLink Logo" className="h-8 w-auto object-contain" src={logoIcon} />
@@ -516,13 +549,16 @@ export default function TutorProfilePage() {
               University of Southern Philippines Foundation • Basic Education Department (JHS & SHS) • Free Peer Academic Assistance Program
             </p>
           </div>
-          <div className="flex flex-wrap items-center justify-center gap-space-md font-label-sm text-label-sm text-on-surface-variant">
+          <div className="flex flex-wrap items-center justify-center gap-space-md font-label-md text-label-md text-on-surface-variant">
             <span className="bg-surface-container px-space-md py-space-xs rounded-full text-on-surface">Republic Act 10173 Verified</span>
             <span className="">Cebu City Campus</span>
             <span className="">Peer-to-Peer Academic Assistance</span>
           </div>
         </div>
       </footer>
+      {/* Pop-up message after sending a request or saving a favorite */}
+      <Toast message={toastMessage} onClose={() => setToastMessage('')} />
+
       {/* Shared tab bar, phones only (see components/BottomNav.jsx) */}
       <BottomNav role="tutee" />
     </div>

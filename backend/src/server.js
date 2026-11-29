@@ -12,6 +12,7 @@ import express from 'express';
 import cors from 'cors';
 
 import authRoutes from './routes/auth.js';
+import userRoutes from './routes/users.js';
 import tutorRoutes from './routes/tutors.js';
 import sessionRequestRoutes from './routes/sessionRequests.js';
 import favoriteRoutes from './routes/favorites.js';
@@ -43,8 +44,10 @@ app.get('/api/health', (req, res) => {
 });
 
 app.use('/api/auth', authRoutes);
+app.use('/api/users', userRoutes);
 app.use('/api/tutors', tutorRoutes);
 app.use('/api/session-requests', sessionRequestRoutes);
+app.use('/api/sessions', sessionRequestRoutes); // a shorter name for the same routes
 app.use('/api/favorites', favoriteRoutes);
 app.use('/api/tutor-applications', tutorApplicationRoutes);
 app.use('/api/coordinator', coordinatorRoutes);

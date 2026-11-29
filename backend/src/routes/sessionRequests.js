@@ -4,18 +4,32 @@
 //
 //   POST  /api/session-requests             tutee sends a request (TutorProfilePage)
 //   GET   /api/session-requests/mine        tutee sees their own requests
-//   PATCH /api/session-requests/:id         accept / reschedule / decline / cancel (TutorDashboardPage)
-//   POST  /api/session-requests/:id/rating  tutee gives 1-5 stars after the session
+//   PATCH /api/session-requests/:id         accept / undo / reschedule / decline / cancel (TutorDashboardPage)
+//   POST  /api/session-requests/:id/rating  tutee gives 1-5 stars after the session (RateSessionPage)
+//
+// server.js also lets you use /api/sessions instead of /api/session-requests,
+// e.g. POST /api/sessions/:id/rating
 //
 // How a request moves (see also database/schema.sql):
 //   pending     -> accepted / rescheduled / declined   (the tutor decides)
 //   rescheduled -> accepted                            (the tutee agrees to the new time)
+//   accepted    -> pending                             (the tutor presses "Undo")
 //   pending, rescheduled or accepted -> canceled       (either person)
 // ---------------------------------------------------------------
 import express from 'express';
 import { supabase } from '../supabaseClient.js';
 import { requireLogin } from '../middleware/auth.js';
-import { cleanText, isUuid, isValidDate, dayOfWeek, todayInManila, formatMyRequest } from '../helpers.js';
+import {
+  FEEDBACK_TAGS,
+  cleanChoices,
+  cleanText,
+  isUuid,
+  isValidDate,
+  dayOfWeek,
+  soonestFirst,
+  todayInManila,
+  formatMyRequest,
+} from '../helpers.js';
 
 const router = express.Router();
 
@@ -105,7 +119,8 @@ router.post('/', requireLogin, async (req, res) => {
 
 // ---------------------------------------------------------------
 // GET /api/session-requests/mine
-// The logged-in tutee's own requests, soonest date first.
+// The logged-in tutee's own sessions and requests (MySessionsPage), oldest date first.
+// Same fields as `mySessions` in sampleData.js (except `whatToBring`, which has no column yet).
 // ---------------------------------------------------------------
 router.get('/mine', requireLogin, async (req, res) => {
   // Load the requests, plus the tutor's details (arrives as `tutor`).
@@ -113,10 +128,10 @@ router.get('/mine', requireLogin, async (req, res) => {
   const { data: rows, error } = await supabase
     .from('session_requests')
     .select('*, tutor:profiles!session_requests_tutor_id_fkey(full_name, photo_url)')
-    .eq('tutee_id', req.user.id)
-    .order('session_date', { ascending: true });
+    .eq('tutee_id', req.user.id);
   if (error) throw error;
 
+  rows.sort(soonestFirst);
   res.json(rows.map(formatMyRequest));
 });
 
@@ -126,6 +141,7 @@ router.get('/mine', requireLogin, async (req, res) => {
 //   tutor:  { status: 'accepted' }
 //           { status: 'rescheduled', newTime: '4:00 - 5:00 PM' }
 //           { status: 'declined', note: 'Sorry, I have a club meeting.' }
+//           { status: 'pending' }     ("Undo" after accepting)
 //   tutee:  { status: 'accepted' }    (agree to the tutor's proposed new time)
 //   either: { status: 'canceled' }
 // ---------------------------------------------------------------
@@ -155,6 +171,13 @@ router.patch('/:id', requireLogin, async (req, res) => {
   } else if (isTutor && request.status === 'pending' && newStatus === 'declined') {
     const note = cleanText(req.body.note);
     changes = { status: 'declined', decline_note: note === '' ? null : note };
+  } else if (isTutor && request.status === 'accepted' && newStatus === 'pending') {
+    // "Undo": the request goes back to the tutor's pending list.
+    // Sessions that already happened can't be undone, because they count as service hours.
+    if (request.session_date < todayInManila() || request.rating !== null) {
+      return res.status(400).json({ error: "You can't undo a session that already happened." });
+    }
+    changes = { status: 'pending' };
   } else if (isTutee && request.status === 'rescheduled' && newStatus === 'accepted') {
     // The tutee agrees: the proposed time becomes the real time
     changes = { status: 'accepted', time_slot: request.proposed_time, proposed_time: null };
@@ -164,8 +187,14 @@ router.patch('/:id', requireLogin, async (req, res) => {
     return res.status(400).json({ error: `You can't change a ${request.status} request to "${newStatus}".` });
   }
 
-  // Before accepting, make sure the tutor isn't already booked at that date and time
+  // Before accepting, make sure the date hasn't passed and the tutor isn't already booked
   if (changes.status === 'accepted') {
+    // Without this check, a tutor could accept an old request
+    // and get service hours for a session that never happened
+    if (request.session_date < todayInManila()) {
+      return res.status(400).json({ error: 'The date of this request has already passed.' });
+    }
+
     const timeSlot = changes.time_slot || request.time_slot;
     const { data: clashes, error: clashError } = await supabase
       .from('session_requests')
@@ -185,6 +214,7 @@ router.patch('/:id', requireLogin, async (req, res) => {
   if (error) throw error;
 
   const messages = {
+    pending: 'The request is pending again.',
     accepted: 'Session confirmed!',
     rescheduled: 'New time sent to the student.',
     declined: 'Request declined.',
@@ -195,7 +225,8 @@ router.patch('/:id', requireLogin, async (req, res) => {
 
 // ---------------------------------------------------------------
 // POST /api/session-requests/:id/rating
-// Body: { rating: 5, feedback: 'Very patient!' }
+// Body: { rating: 5, tags: ['Patient', 'On time'], feedback: 'Very patient!' }
+// The tags and feedback are optional.
 // Only the tutee, only for an accepted session whose date has arrived, only once.
 // ---------------------------------------------------------------
 router.post('/:id/rating', requireLogin, async (req, res) => {
@@ -216,13 +247,21 @@ router.post('/:id/rating', requireLogin, async (req, res) => {
   }
 
   const feedback = cleanText(req.body.feedback);
+  if (feedback.length > 500) {
+    return res.status(400).json({ error: 'Please use 500 characters or fewer for your comment.' });
+  }
+
   const { error } = await supabase
     .from('session_requests')
-    .update({ rating: rating, feedback: feedback === '' ? null : feedback })
+    .update({
+      rating: rating,
+      feedback: feedback === '' ? null : feedback,
+      feedback_tags: cleanChoices(req.body.tags, FEEDBACK_TAGS),
+    })
     .eq('id', request.id);
   if (error) throw error;
 
-  res.json({ message: 'Thank you for your feedback!' });
+  res.json({ message: 'Thanks for your feedback!' });
 });
 
 export default router;

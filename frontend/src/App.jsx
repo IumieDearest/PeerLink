@@ -7,10 +7,16 @@ import HomePage from './pages/HomePage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import SignUpPage from './pages/SignUpPage.jsx';
 import BecomeTutorPage from './pages/BecomeTutorPage.jsx';
+import TutorApplicationPage from './pages/TutorApplicationPage.jsx';
 import FindTutorsPage from './pages/FindTutorsPage.jsx';
 import TutorProfilePage from './pages/TutorProfilePage.jsx';
+import MySessionsPage from './pages/MySessionsPage.jsx';
+import RateSessionPage from './pages/RateSessionPage.jsx';
 import TutorDashboardPage from './pages/TutorDashboardPage.jsx';
 import CoordinatorPage from './pages/CoordinatorPage.jsx';
+import ApplicationReviewPage from './pages/ApplicationReviewPage.jsx';
+import ProfilePage from './pages/ProfilePage.jsx';
+import NotFoundPage from './pages/NotFoundPage.jsx';
 
 export default function App() {
   return (
@@ -28,15 +34,22 @@ export default function App() {
         {/* Tutee pages */}
         <Route path="/find-tutors" element={<FindTutorsPage />} />
         <Route path="/tutors/:tutorId" element={<TutorProfilePage />} />
+        <Route path="/my-sessions" element={<MySessionsPage />} />
+        <Route path="/sessions/:sessionId/rate" element={<RateSessionPage />} />
+        <Route path="/become-a-tutor/apply" element={<TutorApplicationPage />} />
 
         {/* Tutor page */}
         <Route path="/tutor-dashboard" element={<TutorDashboardPage />} />
 
-        {/* Faculty coordinator page */}
+        {/* Faculty coordinator pages */}
         <Route path="/coordinator" element={<CoordinatorPage />} />
+        <Route path="/coordinator/applications/:applicationId" element={<ApplicationReviewPage />} />
 
-        {/* Any unknown URL goes back to the home page */}
-        <Route path="*" element={<HomePage />} />
+        {/* Profile and settings (every role) */}
+        <Route path="/profile" element={<ProfilePage />} />
+
+        {/* Any other URL shows the "We can't find that page" message */}
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </>
   );

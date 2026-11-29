@@ -2,6 +2,7 @@
 // Route: /signup
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import FieldError from '../components/FieldError.jsx';
 import logoIcon from '../assets/peerlink-icon.png';
 
 // Grade buttons in Step 2: [value saved, label on the button]
@@ -19,6 +20,18 @@ const nextButtonText = {
   1: { label: 'Continue to Student Profile', icon: 'arrow_forward' },
   2: { label: 'Continue to Role Selection', icon: 'arrow_forward' },
   3: { label: 'Create My USPF Account', icon: 'how_to_reg' },
+};
+
+// The id of each field on the page. When something is wrong, we use it to jump to that field.
+const fieldIds = {
+  fullName: 'fullNameInput',
+  email: 'emailInput',
+  password: 'passwordInput',
+  confirmPassword: 'confirmPasswordInput',
+  grade: 'gradePillContainer',
+  strand: 'strandInput',
+  lrn: 'lrnInput',
+  guardianConsent: 'guardianConsent',
 };
 
 export default function SignUpPage() {
@@ -44,14 +57,23 @@ export default function SignUpPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
 
-  // Error message under the buttons, and the success pop-up
-  const [errorMessage, setErrorMessage] = useState('');
+  // The error message of each field, e.g. { email: 'Please use your @uspf.edu.ph school email.' }
+  // A field with no message here has no error.
+  const [errors, setErrors] = useState({});
+
+  // true = the success pop-up is showing
   const [showSuccess, setShowSuccess] = useState(false);
 
   // Update one field of the form, e.g. updateField('email', 'a@uspf.edu.ph')
   function updateField(fieldName, value) {
     setForm({ ...form, [fieldName]: value });
-    setErrorMessage('');
+
+    // Hide this field's error, because the student is fixing it now
+    const newErrors = { ...errors, [fieldName]: '' };
+    // The two passwords are compared with each other, so changing the first one
+    // also hides the "do not match" error of the second one
+    if (fieldName === 'password') newErrors.confirmPassword = '';
+    setErrors(newErrors);
   }
 
   // ----- Password checks -----
@@ -81,30 +103,40 @@ export default function SignUpPage() {
   // How many of the 3 bars are colored
   const filledBars = form.password.length === 0 ? 0 : strengthScore <= 1 ? 1 : strengthScore;
 
-  // ----- Step checks: returns an error message, or '' if the step is OK -----
+  // ----- Step checks -----
+  // Returns an error message for every field that has a problem,
+  // e.g. { fullName: 'Please enter your full name.' }, or {} if the step is OK.
+  // The fields are checked from top to bottom, so the first error is the highest one on the page.
   function checkStep(step) {
+    const problems = {};
     if (step === 1) {
-      if (form.fullName.trim() === '') return 'Please enter your full name.';
-      if (!form.email.trim().toLowerCase().endsWith('@uspf.edu.ph')) return 'Please use your @uspf.edu.ph school email.';
-      if (strengthScore < 3) return 'Your password needs 8+ characters, 1 uppercase letter and 1 number.';
-      if (!passwordsMatch) return 'The two passwords do not match yet.';
+      if (form.fullName.trim() === '') problems.fullName = 'Please enter your full name.';
+      if (!form.email.trim().toLowerCase().endsWith('@uspf.edu.ph')) problems.email = 'Please use your @uspf.edu.ph school email.';
+      if (strengthScore < 3) problems.password = 'Your password needs 8+ characters, 1 uppercase letter and 1 number.';
+      if (!passwordsMatch) problems.confirmPassword = 'The two passwords do not match yet.';
     }
     if (step === 2) {
-      if (form.grade === '') return 'Please choose your grade level.';
-      if (form.strand.trim() === '') return 'Please enter your section or strand.';
-      if (!/^[0-9]{12}$/.test(form.lrn)) return 'Your LRN should be exactly 12 digits.';
+      if (form.grade === '') problems.grade = 'Please choose your grade level.';
+      if (form.strand.trim() === '') problems.strand = 'Please enter your section or strand.';
+      if (!/^[0-9]{12}$/.test(form.lrn)) problems.lrn = 'Your LRN should be exactly 12 digits.';
     }
     if (step === 3) {
-      if (!form.guardianConsent) return 'Please tick the agreement box to continue.';
+      if (!form.guardianConsent) problems.guardianConsent = 'Please tick the agreement box to continue.';
     }
-    return '';
+    return problems;
   }
 
   // "Continue" / "Create My USPF Account" button
   function handleNextStep() {
-    const problem = checkStep(currentStep);
-    if (problem !== '') {
-      setErrorMessage(problem);
+    const problems = checkStep(currentStep);
+    setErrors(problems);
+
+    // Object.keys gives the names of the fields with problems, e.g. ['email', 'password']
+    const badFields = Object.keys(problems);
+    if (badFields.length > 0) {
+      // Jump to the first one. On phones it can be far above this button, so without
+      // this the student might not see the error.
+      document.getElementById(fieldIds[badFields[0]]).focus();
       return;
     }
     if (currentStep < 3) {
@@ -117,6 +149,10 @@ export default function SignUpPage() {
       //     body: JSON.stringify(form),
       //   });
       // (Supabase Auth can create the login; save grade/strand/LRN/role in a "profiles" table.)
+      // If the server finds a problem, it also says which field it is about, e.g.
+      //   { error: 'An account with this email already exists. Try logging in.', field: 'email' }
+      // Show it with setErrors({ [result.field]: result.error }), after going back to the
+      // step that has that field. (Full example: section 6 of backend/README.md)
       setShowSuccess(true);
     }
   }
@@ -125,7 +161,7 @@ export default function SignUpPage() {
   function handlePrevStep() {
     if (currentStep > 1) {
       setCurrentStep(currentStep - 1);
-      setErrorMessage('');
+      setErrors({});
     }
   }
 
@@ -133,7 +169,7 @@ export default function SignUpPage() {
   function goToStep(step) {
     if (step < currentStep) {
       setCurrentStep(step);
-      setErrorMessage('');
+      setErrors({});
     }
   }
 
@@ -247,19 +283,20 @@ export default function SignUpPage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {/* Full Name */}
                   <div className="flex flex-col gap-2 md:col-span-2">
-                    <label className="font-label-lg text-label-lg text-on-surface font-semibold flex items-center gap-1.5">
+                    <label className="font-label-lg text-label-lg text-on-surface font-semibold flex items-center gap-1.5" htmlFor="fullNameInput">
                       <span className="">Full Legal Student Name</span>
                       <span className="text-error">*</span>
                     </label>
                     <div className="relative flex items-center">
                       <span className="material-symbols-outlined absolute left-4 text-outline pointer-events-none text-xl">person</span>
-                      <input className="w-full pl-12 pr-4 py-3.5 bg-surface-container-low text-on-surface rounded-xl font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary transition-all" id="fullNameInput" placeholder="e.g. Mikaela 'Mika' Santos" type="text" value={form.fullName} onChange={(event) => updateField('fullName', event.target.value)} />
+                      <input className="w-full pl-12 pr-4 py-3.5 bg-surface-container-low text-on-surface rounded-xl font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary transition-all" id="fullNameInput" aria-describedby="fullName-error" aria-invalid={Boolean(errors.fullName)} placeholder="e.g. Mikaela 'Mika' Santos" type="text" value={form.fullName} onChange={(event) => updateField('fullName', event.target.value)} />
                     </div>
+                    <FieldError id="fullName-error" message={errors.fullName} />
                     <span className="font-label-sm text-label-sm text-on-surface-variant">Enter your official name as shown on your USPF school ID card.</span>
                   </div>
                   {/* USPF School Email */}
                   <div className="flex flex-col gap-2 md:col-span-2">
-                    <label className="font-label-lg text-label-lg text-on-surface font-semibold flex items-center justify-between">
+                    <label className="font-label-lg text-label-lg text-on-surface font-semibold flex items-center justify-between" htmlFor="emailInput">
                       <span className="flex items-center gap-1.5">
                         <span className="">USPF Institutional Email</span>
                         <span className="text-error">*</span>
@@ -274,26 +311,28 @@ export default function SignUpPage() {
                     </label>
                     <div className="relative flex items-center">
                       <span className="material-symbols-outlined absolute left-4 text-outline pointer-events-none text-xl">mail</span>
-                      <input className="w-full pl-12 pr-32 py-3.5 bg-surface-container-low text-on-surface rounded-xl font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary transition-all" id="emailInput" placeholder="yourusername@uspf.edu.ph" type="email" value={form.email} onChange={(event) => updateField('email', event.target.value)} />
+                      <input className="w-full pl-12 pr-32 py-3.5 bg-surface-container-low text-on-surface rounded-xl font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary transition-all" id="emailInput" aria-describedby="email-error" aria-invalid={Boolean(errors.email)} placeholder="yourusername@uspf.edu.ph" type="email" value={form.email} onChange={(event) => updateField('email', event.target.value)} />
                       <span className="absolute right-4 font-label-md text-label-md text-on-surface-variant bg-surface-container px-2.5 py-1 rounded-lg pointer-events-none">@uspf.edu.ph</span>
                     </div>
+                    <FieldError id="email-error" message={errors.email} />
                     <span className="font-label-sm text-label-sm text-on-surface-variant">
                       Must end with official school domain. Personal Gmail or Yahoo accounts are restricted.
                     </span>
                   </div>
                   {/* Password Field */}
                   <div className="flex flex-col gap-2">
-                    <label className="font-label-lg text-label-lg text-on-surface font-semibold flex items-center gap-1.5">
+                    <label className="font-label-lg text-label-lg text-on-surface font-semibold flex items-center gap-1.5" htmlFor="passwordInput">
                       <span className="">Create Password</span>
                       <span className="text-error">*</span>
                     </label>
                     <div className="relative flex items-center">
                       <span className="material-symbols-outlined absolute left-4 text-outline pointer-events-none text-xl">lock</span>
-                      <input className="w-full pl-12 pr-11 py-3.5 bg-surface-container-low text-on-surface rounded-xl font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary transition-all" id="passwordInput" placeholder="Enter secure password" type={showPassword ? 'text' : 'password'} value={form.password} onChange={(event) => updateField('password', event.target.value)} />
+                      <input className="w-full pl-12 pr-11 py-3.5 bg-surface-container-low text-on-surface rounded-xl font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary transition-all" id="passwordInput" aria-describedby="password-error" aria-invalid={Boolean(errors.password)} placeholder="Enter secure password" type={showPassword ? 'text' : 'password'} value={form.password} onChange={(event) => updateField('password', event.target.value)} />
                       <button className="absolute right-3 text-outline hover:text-on-surface p-1" onClick={() => setShowPassword(!showPassword)} type="button">
                         <span className="material-symbols-outlined text-xl" id="togglePassIcon1">{showPassword ? 'visibility_off' : 'visibility'}</span>
                       </button>
                     </div>
+                    <FieldError id="password-error" message={errors.password} />
                     {/* Live Password Strength Meter */}
                     <div className="mt-1 flex flex-col gap-1.5">
                       <div className="flex items-center justify-between">
@@ -309,19 +348,21 @@ export default function SignUpPage() {
                   </div>
                   {/* Confirm Password */}
                   <div className="flex flex-col gap-2">
-                    <label className="font-label-lg text-label-lg text-on-surface font-semibold flex items-center gap-1.5">
+                    <label className="font-label-lg text-label-lg text-on-surface font-semibold flex items-center gap-1.5" htmlFor="confirmPasswordInput">
                       <span className="">Confirm Password</span>
                       <span className="text-error">*</span>
                     </label>
                     <div className="relative flex items-center">
                       <span className="material-symbols-outlined absolute left-4 text-outline pointer-events-none text-xl">lock_clock</span>
-                      <input className="w-full pl-12 pr-11 py-3.5 bg-surface-container-low text-on-surface rounded-xl font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary transition-all" id="confirmPasswordInput" placeholder="Re-enter password" type={showConfirm ? 'text' : 'password'} value={form.confirmPassword} onChange={(event) => updateField('confirmPassword', event.target.value)} />
+                      <input className="w-full pl-12 pr-11 py-3.5 bg-surface-container-low text-on-surface rounded-xl font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary transition-all" id="confirmPasswordInput" aria-describedby="confirmPassword-error" aria-invalid={Boolean(errors.confirmPassword)} placeholder="Re-enter password" type={showConfirm ? 'text' : 'password'} value={form.confirmPassword} onChange={(event) => updateField('confirmPassword', event.target.value)} />
                       <button className="absolute right-3 text-outline hover:text-on-surface p-1" onClick={() => setShowConfirm(!showConfirm)} type="button">
                         <span className="material-symbols-outlined text-xl" id="togglePassIcon2">{showConfirm ? 'visibility_off' : 'visibility'}</span>
                       </button>
                     </div>
-                    {/* Shows once something is typed in the confirm box */}
-                    {form.confirmPassword.length > 0 && (
+                    <FieldError id="confirmPassword-error" message={errors.confirmPassword} />
+                    {/* Shows once something is typed in the confirm box
+                        (hidden while the error above is showing, so it doesn't say the same thing twice) */}
+                    {form.confirmPassword.length > 0 && !errors.confirmPassword && (
                       <div className="flex items-center gap-1.5 text-on-surface-variant font-label-sm text-label-sm mt-1" id="matchNotice">
                         {passwordsMatch ? (
                           <>
@@ -370,11 +411,13 @@ export default function SignUpPage() {
                 </div>
                 {/* Grade Level Pills Selector */}
                 <div className="flex flex-col gap-3">
-                  <label className="font-label-lg text-label-lg text-on-surface font-semibold flex items-center gap-1.5">
+                  <span className="font-label-lg text-label-lg text-on-surface font-semibold flex items-center gap-1.5" id="grade-label">
                     <span className="">Grade Level / Division</span>
                     <span className="text-error">*</span>
-                  </label>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5" id="gradePillContainer">
+                  </span>
+                  {/* role="group" tells screen readers that these buttons belong together.
+                      tabIndex="-1" lets our code jump here if no grade is chosen. */}
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5 focus:outline-none" id="gradePillContainer" aria-describedby="grade-error" aria-labelledby="grade-label" role="group" tabIndex="-1">
                     {gradeOptions.map(([value, label]) => (
                       <button
                         key={value}
@@ -390,34 +433,37 @@ export default function SignUpPage() {
                       </button>
                     ))}
                   </div>
+                  <FieldError id="grade-error" message={errors.grade} />
                 </div>
                 {/* Section & Strand */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="flex flex-col gap-2">
-                    <label className="font-label-lg text-label-lg text-on-surface font-semibold flex items-center gap-1.5">
+                    <label className="font-label-lg text-label-lg text-on-surface font-semibold flex items-center gap-1.5" htmlFor="strandInput">
                       <span className="">Section / Strand</span>
                       <span className="text-error">*</span>
                     </label>
                     <div className="relative flex items-center">
                       <span className="material-symbols-outlined absolute left-4 text-outline pointer-events-none text-xl">class</span>
-                      <input className="w-full pl-12 pr-4 py-3.5 bg-surface-container-low text-on-surface rounded-xl font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary transition-all" id="strandInput" placeholder="e.g. Section St. Jude or STEM Alpha" type="text" value={form.strand} onChange={(event) => updateField('strand', event.target.value)} />
+                      <input className="w-full pl-12 pr-4 py-3.5 bg-surface-container-low text-on-surface rounded-xl font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary transition-all" id="strandInput" aria-describedby="strand-error" aria-invalid={Boolean(errors.strand)} placeholder="e.g. Section St. Jude or STEM Alpha" type="text" value={form.strand} onChange={(event) => updateField('strand', event.target.value)} />
                     </div>
+                    <FieldError id="strand-error" message={errors.strand} />
                     <span className="font-label-sm text-label-sm text-on-surface-variant">
                       Junior High specify section name; Senior High indicate Strand & Block.
                     </span>
                   </div>
                   {/* LRN Input */}
                   <div className="flex flex-col gap-2">
-                    <label className="font-label-lg text-label-lg text-on-surface font-semibold flex items-center gap-1.5">
+                    <label className="font-label-lg text-label-lg text-on-surface font-semibold flex items-center gap-1.5" htmlFor="lrnInput">
                       <span className="">DepEd Learner Reference Number (LRN)</span>
                       <span className="text-error">*</span>
                     </label>
                     <div className="relative flex items-center">
                       <span className="material-symbols-outlined absolute left-4 text-outline pointer-events-none text-xl">badge</span>
-                      <input className="w-full pl-12 pr-4 py-3.5 bg-surface-container-low text-on-surface rounded-xl font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary tracking-widest font-mono transition-all" id="lrnInput" maxLength="12" placeholder="12-digit permanent LRN" type="text" inputMode="numeric" value={form.lrn}
+                      <input className="w-full pl-12 pr-4 py-3.5 bg-surface-container-low text-on-surface rounded-xl font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary tracking-widest font-mono transition-all" id="lrnInput" aria-describedby="lrn-error" aria-invalid={Boolean(errors.lrn)} maxLength="12" placeholder="12-digit permanent LRN" type="text" inputMode="numeric" value={form.lrn}
                         // keep digits only
                         onChange={(event) => updateField('lrn', event.target.value.replace(/[^0-9]/g, ''))} />
                     </div>
+                    <FieldError id="lrn-error" message={errors.lrn} />
                     <span className="font-label-sm text-label-sm text-on-surface-variant">Located on your Form 137 / 138 or enrollment slip.</span>
                   </div>
                 </div>
@@ -520,9 +566,9 @@ export default function SignUpPage() {
                   </div>
                 </div>
                 {/* Guardian & Safety Checkbox */}
-                <div className="p-4 bg-surface-container-low rounded-xl">
+                <div className="p-4 bg-surface-container-low rounded-xl flex flex-col gap-2">
                   <label className="flex items-start gap-3 cursor-pointer">
-                    <input className="mt-1 w-5 h-5 rounded text-primary focus:ring-primary" id="guardianConsent" type="checkbox" checked={form.guardianConsent} onChange={(event) => updateField('guardianConsent', event.target.checked)} />
+                    <input className="mt-1 w-5 h-5 rounded text-primary focus:ring-primary" id="guardianConsent" aria-describedby="guardianConsent-error" aria-invalid={Boolean(errors.guardianConsent)} type="checkbox" checked={form.guardianConsent} onChange={(event) => updateField('guardianConsent', event.target.checked)} />
                     <span className="font-body-sm text-body-sm text-on-surface">
                       I agree to the{' '}
                       <a className="text-primary font-semibold hover:underline" href="#">Terms of Service</a>
@@ -531,6 +577,7 @@ export default function SignUpPage() {
                       , and confirm that I have informed my parent or legal guardian regarding my participation in the USPF PeerLink Mentorship program.
                     </span>
                   </label>
+                  <FieldError id="guardianConsent-error" message={errors.guardianConsent} />
                 </div>
                 {/* Coordinator notice */}
                 <div className="p-3 bg-surface-container flex items-center gap-2.5 rounded-lg">
@@ -541,13 +588,6 @@ export default function SignUpPage() {
                   </p>
                 </div>
               </div>
-              )}
-              {/* Error message (only shows when a step is not complete) */}
-              {errorMessage && (
-                <p className="mt-6 flex items-center gap-2 font-body-sm text-body-sm text-error bg-error-container px-4 py-3 rounded-xl relative">
-                  <span className="material-symbols-outlined text-base">error</span>
-                  {errorMessage}
-                </p>
               )}
               {/* Action Navigation Footer */}
               <div className="mt-8 pt-6 flex flex-col-reverse sm:flex-row items-center justify-between gap-4">

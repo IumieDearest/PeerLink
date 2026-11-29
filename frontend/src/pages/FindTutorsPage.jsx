@@ -6,14 +6,7 @@ import { Link } from 'react-router-dom';
 import Navbar from '../components/Navbar.jsx';
 import BottomNav from '../components/BottomNav.jsx';
 import logoIcon from '../assets/peerlink-icon.png';
-import { tutors, gradeFilters, nextSession, popularTopics, sampleUsers } from '../data/sampleData.js';
-
-// The tutee's first name for the greeting, e.g. 'Mika Santos' -> 'Mika'
-const firstName = sampleUsers.tutee.name.split(' ')[0];
-
-// The tutee's own grade. It is already chosen when the page opens.
-// BACKEND TODO: use the logged-in student's grade (the `grade` field from GET /api/auth/me)
-const myGrade = 'Grade 9';
+import { tutors, gradeFilters, mySessions, popularTopics, sampleUsers } from '../data/sampleData.js';
 
 // Gets the number from a grade, e.g. 'Grade 11 STEM • Honor Track' -> 11
 function getGradeNumber(gradeText) {
@@ -21,14 +14,24 @@ function getGradeNumber(gradeText) {
 }
 
 export default function FindTutorsPage() {
+  // The tutee's first name for the greeting, e.g. 'Mika Santos' -> 'Mika'
+  const firstName = sampleUsers.tutee.fullName.split(' ')[0];
+  // The tutee's own grade. It is already chosen when the page opens.
+  // BACKEND TODO: use the logged-in student's grade (the `grade` field from GET /api/auth/me)
+  const myGrade = sampleUsers.tutee.grade;
+
+  // The next confirmed session (undefined if there is none).
+  // mySessions is sorted by date, so the first match is the earliest one.
+  // BACKEND TODO: get this from GET /api/session-requests/mine
+  // (use the earliest upcoming one with the status 'accepted').
+  const nextSession = mySessions.find((session) => session.status === 'accepted' && !session.isPast);
+
   // What the student typed in the search bar
   const [searchText, setSearchText] = useState('');
   // Which grade is chosen in the grade menu
   const [selectedGrade, setSelectedGrade] = useState(myGrade);
   // How the tutors are sorted: 'soonest' or 'rating'
   const [sortBy, setSortBy] = useState('soonest');
-  // true = the extra details of the next session are showing
-  const [showDetails, setShowDetails] = useState(false);
 
   // Show only the tutors who match BOTH the grade and the search text.
   // BACKEND TODO: send searchText and selectedGrade to the API instead,
@@ -46,8 +49,8 @@ export default function FindTutorsPage() {
 
   // Sort the list. filter() above made a new list, so this does not change sampleData.
   // 'soonest' needs no sorting, because sampleData already lists the soonest tutor first.
-  // BACKEND TODO: the API sends the highest rated tutors first, so 'soonest' will need
-  // a new option there, e.g. GET /api/tutors?sort=soonest
+  // BACKEND TODO: the API sends the highest rated tutors first. For 'soonest', add
+  // sort=soonest to the request, e.g. GET /api/tutors?sort=soonest
   if (sortBy === 'rating') {
     visibleTutors.sort((a, b) => b.rating - a.rating);
   }
@@ -149,16 +152,12 @@ export default function FindTutorsPage() {
           </section>
 
           {/* ===== 2. Next session ===== */}
-          {/* id="my-sessions": the "My Sessions" link scrolls here. scroll-mt-20 leaves room for the Navbar. */}
-          <section
-            className="scroll-mt-20 bg-surface-container-lowest rounded-2xl border border-outline-variant p-space-md"
-            id="my-sessions"
-          >
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-space-md">
-              <div className="flex items-center gap-space-md">
-                <div className="w-11 h-11 shrink-0 rounded-xl bg-tertiary-fixed text-tertiary-container flex items-center justify-center">
-                  <span aria-hidden="true" className="material-symbols-outlined text-[24px]">event_available</span>
-                </div>
+          <section className="bg-surface-container-lowest rounded-2xl border border-outline-variant p-space-md flex flex-col sm:flex-row sm:items-center justify-between gap-space-md">
+            <div className="flex items-center gap-space-md">
+              <div className="w-11 h-11 shrink-0 rounded-xl bg-tertiary-fixed text-tertiary-container flex items-center justify-center">
+                <span aria-hidden="true" className="material-symbols-outlined text-[24px]">event_available</span>
+              </div>
+              {nextSession ? (
                 <div>
                   <h2 className="font-label-md text-label-md font-bold uppercase text-tertiary-container">
                     Next session · {nextSession.dateLabel}, {nextSession.timeLabel}
@@ -167,35 +166,20 @@ export default function FindTutorsPage() {
                     <span className="font-semibold">{nextSession.subject} with {nextSession.tutorName}</span> · {nextSession.venue}
                   </p>
                 </div>
-              </div>
-              {/* Shows or hides the extra details. aria-expanded tells screen readers if they are open. */}
-              <button
-                aria-expanded={showDetails}
-                className="min-h-[44px] px-space-md shrink-0 rounded-xl bg-surface-container text-primary hover:bg-surface-container-low font-label-lg text-label-lg transition-colors"
-                type="button"
-                onClick={() => setShowDetails(!showDetails)}
-              >
-                {showDetails ? 'Hide details' : 'View details'}
-              </button>
+              ) : (
+                <div>
+                  <h2 className="font-title-sm text-title-sm font-bold text-on-surface">No upcoming sessions yet</h2>
+                  <p className="font-body-sm text-body-sm text-on-surface-variant">Choose a tutor below to request one.</p>
+                </div>
+              )}
             </div>
-
-            {/* Extra details (only after "View details" is clicked) */}
-            {showDetails && (
-              <dl className="mt-space-md pt-space-md border-t border-outline-variant grid grid-cols-1 sm:grid-cols-3 gap-space-md font-body-sm text-body-sm">
-                <div>
-                  <dt className="text-on-surface-variant">Topic</dt>
-                  <dd className="font-semibold text-on-surface">{nextSession.topic}</dd>
-                </div>
-                <div>
-                  <dt className="text-on-surface-variant">Length</dt>
-                  <dd className="font-semibold text-on-surface">{nextSession.length}</dd>
-                </div>
-                <div>
-                  <dt className="text-on-surface-variant">What to bring</dt>
-                  <dd className="font-semibold text-on-surface">{nextSession.whatToBring}</dd>
-                </div>
-              </dl>
-            )}
+            {/* Opens the My Sessions page, where all the details are */}
+            <Link
+              className="min-h-[44px] px-space-md shrink-0 rounded-xl bg-surface-container text-primary hover:bg-surface-container-low font-label-lg text-label-lg flex items-center justify-center transition-colors"
+              to="/my-sessions"
+            >
+              {nextSession ? 'View details' : 'My Sessions'}
+            </Link>
           </section>
 
           {/* ===== 3. Results heading and sorting ===== */}

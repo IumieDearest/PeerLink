@@ -10,17 +10,28 @@
 //
 // Why not only compare the page name? Some links open different sections of the
 // SAME page. If we only checked the page name, all of them would be highlighted.
+
+// Some pages have no link of their own because they are opened from another page.
+// On those pages, we keep the other page's link highlighted.
+//   pageStart = how the page's URL starts
+//   linkStart = how the link to highlight starts
+const parentLinks = [
+  { pageStart: '/tutors/', linkStart: '/find-tutors' }, // a tutor's profile
+  { pageStart: '/sessions/', linkStart: '/my-sessions' }, // rating a session
+  { pageStart: '/become-a-tutor/', linkStart: '/become-a-tutor' }, // the application form
+  { pageStart: '/coordinator/applications/', linkStart: '/coordinator/applications/' }, // any application
+];
+
 export default function findCurrentLink(links, location) {
   // 1. Best match: the same page AND the same #section
   const exactMatch = links.find((link) => link.to === location.pathname + location.hash);
   if (exactMatch) return exactMatch;
 
-  // 2. Tutor profiles (like /tutors/carlo-reyes) are opened from Find Tutors,
-  //    so keep "Find Tutors" highlighted there
-  if (location.pathname.startsWith('/tutors/')) {
-    return links.find((link) => link.to === '/find-tutors');
-  }
+  // 2. Pages that are opened from another page (see the list above)
+  const parent = parentLinks.find((item) => location.pathname.startsWith(item.pageStart));
+  if (parent) return links.find((link) => link.to.startsWith(parent.linkStart));
 
-  // 3. Otherwise: the same page, whatever the #section is
-  return links.find((link) => link.to === location.pathname);
+  // 3. Otherwise: the same page. We ignore anything after # or ?
+  //    (for example, the Profile link is '/profile?user=tutee')
+  return links.find((link) => link.to.split(/[#?]/)[0] === location.pathname);
 }

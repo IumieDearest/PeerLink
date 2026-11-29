@@ -49,19 +49,39 @@ create table profiles (
 create table tutor_profiles (
   -- Same id as the student's row in profiles (one-to-one link)
   id                 uuid primary key references profiles(id) on delete cascade,
-  -- pending = waiting for a coordinator, approved = visible to tutees, rejected = not approved
-  status             text not null default 'pending' check (status in ('pending', 'approved', 'rejected')),
+  -- pending  = needs a coordinator's review
+  -- approved = a tutor that tutees can see
+  -- waiting  = the coordinator asked the student for more info
+  -- declined = not approved (the student can apply again)
+  status             text not null default 'pending' check (status in ('pending', 'approved', 'waiting', 'declined')),
   gwa                numeric(5, 2) not null check (gwa between 0 and 100),   -- e.g. 94.50
   topics             text[] not null default '{}',   -- subjects they can tutor, e.g. {Biology,Chemistry}
+  -- Smaller lessons the search bar can also find, e.g. {"Cell Division",Photosynthesis}
+  lessons            text[] not null default '{}',
   bio                text,                            -- short intro shown on the tutor card
-  application_reason text,                            -- "statement of intent" the coordinator reads
+  -- Answers from the application form
+  subject_grades     jsonb not null default '[]',     -- [ { "name": "Biology", "grade": 95 }, ... ]
+  help_grades        text[] not null default '{}',    -- grade levels they can help, e.g. {"Grade 7","Grade 8"}
+  available_days     text[] not null default '{}',    -- e.g. {Monday,Friday}
+  available_times    text[] not null default '{}',    -- e.g. {"3:00 - 4:00 PM"}
+  preferred_place    text,                            -- empty = no preference
+  application_reason text,                            -- why they want to tutor
+  teacher_name       text,                            -- the teacher who can recommend them
+  -- The coordinator's checklist. Teachers don't have their own page yet, so for now
+  -- these three are changed by hand in Supabase (Table Editor -> tutor_profiles).
+  average_verified        boolean not null default false,
+  recommendation_received boolean not null default false,
+  teacher_comment         text,
   specialty_label    text,                            -- e.g. 'Top Math & Science Peer'
   specialty_icon     text,                            -- Material Symbols icon name, e.g. 'psychology'
   -- Weekly availability grid, saved exactly the way the Tutor Dashboard uses it:
   -- [ { "time": "3:00 - 4:00 PM", "cells": [ { "available": true, "label": "" }, ... 5 weekdays ] }, ... ]
   weekly_schedule    jsonb,
-  review_note        text,                            -- coordinator's feedback
+  review_note        text,                            -- the coordinator's question or message to the student
   reviewed_at        timestamptz,
+  -- true = approving changed the student's role from 'tutee' to 'both'.
+  -- "Undo" uses this to know if it should change the role back.
+  role_changed       boolean not null default false,
   created_at         timestamptz not null default now()   -- when the application was sent
 );
 
@@ -86,6 +106,7 @@ create table session_requests (
   -- How a request moves:
   --   pending     -> accepted / rescheduled / declined   (the tutor decides)
   --   rescheduled -> accepted                            (the tutee agrees to the new time)
+  --   accepted    -> pending                             (the tutor presses "Undo")
   --   pending, rescheduled or accepted -> canceled       (either person)
   status        text not null default 'pending'
                 check (status in ('pending', 'accepted', 'rescheduled', 'declined', 'canceled')),
@@ -93,6 +114,7 @@ create table session_requests (
   decline_note  text,               -- optional message when declining
   rating        smallint check (rating between 1 and 5),   -- stars from the tutee after the session
   feedback      text,               -- optional comment with the rating
+  feedback_tags text[] not null default '{}',   -- quick tags with the rating, e.g. {Patient,"On time"}
   created_at    timestamptz not null default now()
 );
 
