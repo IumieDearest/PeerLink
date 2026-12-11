@@ -3,9 +3,12 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import logo from '../assets/peerlink-logo.png';
+import { useAuth } from '../auth/AuthContext.jsx';
+import { apiRequest } from '../lib/api.js';
 
 export default function LoginPage() {
   const navigate = useNavigate();
+  const { signIn } = useAuth();
 
   // Form values (controlled inputs)
   const [email, setEmail] = useState('');
@@ -17,6 +20,8 @@ export default function LoginPage() {
   const [showForgotPanel, setShowForgotPanel] = useState(false); // login form vs. reset form
   const [resetSent, setResetSent] = useState(false); // green "Request Dispatched" box
   const [isLoggingIn, setIsLoggingIn] = useState(false); // spinner on the button
+  const [formError, setFormError] = useState('');
+  const [resetEmail, setResetEmail] = useState('');
 
   // Check the email domain while typing: 'empty', 'valid' or 'wrong'
   const cleanEmail = email.trim().toLowerCase();
@@ -28,31 +33,38 @@ export default function LoginPage() {
   }
 
   // Runs when the Log In button is pressed
-  function handleLogin(event) {
+  async function handleLogin(event) {
     event.preventDefault(); // stop the browser from reloading the page
     if (emailStatus !== 'valid') return;
 
     setIsLoggingIn(true);
-
-    // BACKEND TODO: replace this fake delay with a real login call, e.g.
-    //   const res = await fetch('http://localhost:5000/api/auth/login', {
-    //     method: 'POST',
-    //     headers: { 'Content-Type': 'application/json' },
-    //     body: JSON.stringify({ email, password, rememberMe }),
-    //   });
-    //   const user = await res.json();
-    // Then send the user to the page for their role (tutee / tutor / coordinator).
-    setTimeout(() => {
+    setFormError('');
+    try {
+      const user = await signIn({ email: cleanEmail, password, rememberMe });
+      if (user.role === 'coordinator') navigate('/coordinator', { replace: true });
+      else if (user.tutorStatus === 'approved') navigate('/tutor-dashboard', { replace: true });
+      else navigate('/find-tutors', { replace: true });
+    } catch (error) {
+      setFormError(error.message);
+    } finally {
       setIsLoggingIn(false);
-      navigate('/find-tutors');
-    }, 1200);
+    }
   }
 
   // Runs when "Send Reset Instructions" is pressed
-  function handleForgotSubmit(event) {
+  async function handleForgotSubmit(event) {
     event.preventDefault();
-    // BACKEND TODO: POST /api/auth/forgot-password with the reset email
-    setResetSent(true);
+    setFormError('');
+    try {
+      await apiRequest('/api/auth/forgot-password', {
+        method: 'POST',
+        auth: false,
+        body: JSON.stringify({ email: resetEmail }),
+      });
+      setResetSent(true);
+    } catch (error) {
+      setFormError(error.message);
+    }
   }
 
   return (
@@ -133,6 +145,7 @@ export default function LoginPage() {
                     <p className="font-body-md text-body-md text-on-surface-variant mt-1">Log in to your PeerLink account to continue learning</p>
                   </header>
                   <form className="flex flex-col gap-space-md" id="authLoginForm" onSubmit={handleLogin}>
+                    {formError && <p className="rounded-xl bg-error-container p-space-sm font-body-sm text-on-error-container" role="alert">{formError}</p>}
                     {/* School Email Input Group */}
                     <div className="flex flex-col gap-1.5">
                       <div className="flex items-center justify-between">
@@ -234,7 +247,7 @@ export default function LoginPage() {
                   <form className="flex flex-col gap-space-md" id="forgotForm" onSubmit={handleForgotSubmit}>
                     <div className="flex flex-col gap-1.5">
                       <label className="font-label-lg text-label-lg text-on-surface font-semibold" htmlFor="resetEmail">School Email (@uspf.edu.ph)</label>
-                      <input className="w-full px-4 py-3.5 rounded-xl bg-surface-container-low text-on-surface font-body-md text-body-md outline-none focus:bg-surface-container-lowest focus:shadow-md" id="resetEmail" placeholder="e.g. yourname@uspf.edu.ph" required type="email" />
+                      <input className="w-full px-4 py-3.5 rounded-xl bg-surface-container-low text-on-surface font-body-md text-body-md outline-none focus:bg-surface-container-lowest focus:shadow-md" id="resetEmail" placeholder="e.g. yourname@uspf.edu.ph" required type="email" value={resetEmail} onChange={(event) => setResetEmail(event.target.value)} />
                     </div>
                     <div className="bg-surface-container p-space-sm rounded-lg flex items-start gap-2.5">
                       <span className="material-symbols-outlined text-secondary text-xl flex-shrink-0 mt-0.5">help_outline</span>
@@ -249,6 +262,7 @@ export default function LoginPage() {
                       <button className="py-3.5 px-5 rounded-xl bg-surface-container-high text-on-surface font-label-lg text-label-lg font-semibold hover:bg-surface-dim transition-colors" onClick={() => setShowForgotPanel(false)} type="button">Cancel</button>
                     </div>
                   </form>
+                  {formError && <p className="mt-space-sm rounded-xl bg-error-container p-space-sm font-body-sm text-on-error-container" role="alert">{formError}</p>}
                   {resetSent && (
                   <div className="mt-space-md p-4 rounded-xl bg-tertiary-fixed text-on-tertiary-fixed flex items-start gap-3" id="forgotSuccessNotice">
                     <span className="material-symbols-outlined text-xl flex-shrink-0 mt-0.5">check_circle</span>

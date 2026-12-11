@@ -1,13 +1,14 @@
 // CoordinatorPage - the faculty coordinator's Overview page.
 // From top to bottom: 4 numbers, applications to review, recent sessions, then reports.
 // Route: /coordinator
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Navbar from '../components/Navbar.jsx';
 import BottomNav from '../components/BottomNav.jsx';
 import Footer from '../components/Footer.jsx';
 import daysAgoText from '../components/daysAgoText.js';
-import { programStats, recentSessions, sampleUsers, subjectDemand, tutorApplications } from '../data/sampleData.js';
+import { useAuth } from '../auth/AuthContext.jsx';
+import { apiRequest } from '../lib/api.js';
 
 // How many sessions the table shows before "View full session log" is clicked
 const SHORT_LOG_LENGTH = 4;
@@ -26,16 +27,45 @@ const statusTags = {
 const cardClass = 'bg-surface-container-lowest rounded-2xl border border-outline-variant p-space-md md:p-space-lg flex flex-col gap-space-md';
 
 export default function CoordinatorPage() {
+  const { user } = useAuth();
+  const [pendingApplications, setPendingApplications] = useState([]);
+  const [recentSessions, setRecentSessions] = useState([]);
+  const [programStats, setProgramStats] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   // true = the table shows all the sessions, not only the first few
   const [showAllSessions, setShowAllSessions] = useState(false);
 
-  // 'Ms. Elena Fernandez' -> 'Ms. Fernandez' (the first and last word of the name)
-  const nameWords = sampleUsers.coordinator.fullName.split(' ');
+  useEffect(() => {
+    let active = true;
+    setIsLoading(true);
+    setLoadError('');
+    Promise.all([
+      apiRequest('/api/coordinator/applications?status=pending'),
+      apiRequest('/api/coordinator/sessions'),
+      apiRequest('/api/coordinator/stats'),
+    ])
+      .then(([applications, sessions, stats]) => {
+        if (!active) return;
+        setPendingApplications(applications);
+        setRecentSessions(sessions);
+        setProgramStats(stats);
+      })
+      .catch((error) => {
+        if (active) setLoadError(error.message);
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const nameWords = user.fullName.split(' ');
   const greetingName = nameWords[0] + ' ' + nameWords[nameWords.length - 1];
 
-  // The applications that still need a review
-  const pendingApplications = tutorApplications.filter((application) => application.status === 'pending');
-  const pendingCount = pendingApplications.length;
+  const pendingCount = programStats?.pendingApplications ?? pendingApplications.length;
 
   // The sessions in the table. slice(0, 4) takes only the first 4.
   const visibleSessions = showAllSessions ? recentSessions : recentSessions.slice(0, SHORT_LOG_LENGTH);
@@ -48,8 +78,8 @@ export default function CoordinatorPage() {
 
   // The 4 cards at the top. The "+" is only added when there are more sessions than last month
   // (a smaller number already has its own "-").
-  const plusSign = programStats.sessionChange > 0 ? '+' : '';
-  const statCards = [
+  const plusSign = (programStats?.sessionChange || 0) > 0 ? '+' : '';
+  const statCards = programStats ? [
     {
       label: 'Active tutors',
       value: programStats.activeTutors,
@@ -70,7 +100,8 @@ export default function CoordinatorPage() {
       value: programStats.topSubject,
       detail: `${programStats.topSubjectPercent}% of all bookings`,
     },
-  ];
+  ] : [];
+  const subjectDemand = programStats?.subjectDemand || [];
 
   return (
     // pb-16 leaves room for the phone tab bar (BottomNav). It is not needed on bigger screens.
@@ -79,6 +110,7 @@ export default function CoordinatorPage() {
 
       <main className="w-full pt-space-md md:pt-space-lg pb-12 bg-surface min-h-[calc(100vh-280px)]">
         <div className="max-w-[1200px] mx-auto w-full px-gutter-mobile md:px-gutter flex flex-col gap-space-lg">
+          {loadError && <p className="rounded-xl bg-error-container p-space-md text-on-error-container" role="alert">{loadError}</p>}
 
           {/* ===== 1. Greeting and "Download report" ===== */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-space-md">
@@ -103,6 +135,9 @@ export default function CoordinatorPage() {
           </div>
 
           {/* ===== 2. Number cards: 1, 2 or 4 in a row, depending on the screen size ===== */}
+          {isLoading ? (
+            <p className="font-body-sm text-on-surface-variant" role="status">Loading coordinator dashboard…</p>
+          ) : (
           <div className="grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-space-sm md:gap-space-md">
             {statCards.map((card) => (
               <div key={card.label} className="bg-surface-container-lowest rounded-2xl border border-outline-variant p-space-md">
@@ -112,6 +147,7 @@ export default function CoordinatorPage() {
               </div>
             ))}
           </div>
+          )}
 
           {/* ===== 3. Two columns: the left one is wider. On phones and tablets they are stacked. ===== */}
           <div className="grid grid-cols-1 lg:grid-cols-3 items-start gap-space-lg">
@@ -120,7 +156,7 @@ export default function CoordinatorPage() {
             <div className="lg:col-span-2 flex flex-col gap-space-lg">
 
               {/* Applications to review */}
-              <section className={cardClass}>
+              <section className={cardClass} id="applications">
                 <div className="flex items-center gap-space-sm">
                   <h2 className="font-title-md text-title-md font-bold text-on-surface">Applications to review</h2>
                   <span className="px-space-sm py-0.5 rounded-full bg-secondary-container text-on-surface font-label-md text-label-md font-bold">{pendingCount}</span>
@@ -168,7 +204,7 @@ export default function CoordinatorPage() {
                   ))}
                 </ul>
 
-                {pendingCount === 0 && (
+                {!isLoading && pendingCount === 0 && (
                   <p className="font-body-md text-body-md text-on-surface-variant">All done! There are no applications to review right now.</p>
                 )}
               </section>

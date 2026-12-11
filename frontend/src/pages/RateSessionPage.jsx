@@ -1,21 +1,23 @@
 // RateSessionPage - the tutee gives 1 to 5 stars to a finished session.
 // Route: /sessions/:sessionId/rate
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import Navbar from '../components/Navbar.jsx';
 import BottomNav from '../components/BottomNav.jsx';
 import FieldError from '../components/FieldError.jsx';
 import Footer from '../components/Footer.jsx';
-import { feedbackTags, mySessions, updateItem } from '../data/sampleData.js';
+import { feedbackTags } from '../data/sampleData.js';
+import { apiRequest } from '../lib/api.js';
 
 export default function RateSessionPage() {
   const navigate = useNavigate();
 
   // The session's id from the URL, e.g. /sessions/my-session-3/rate -> 'my-session-3'
   const { sessionId } = useParams();
-  // Find that session (undefined if there is no session with this id)
-  // BACKEND TODO: find it in the list from GET /api/session-requests/mine
-  const session = mySessions.find((item) => item.id === sessionId);
+  const [session, setSession] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
 
   // How many stars are chosen (0 = none yet)
   const [stars, setStars] = useState(0);
@@ -25,6 +27,23 @@ export default function RateSessionPage() {
   const [comment, setComment] = useState('');
   // The error message under the stars ('' = no error)
   const [starsError, setStarsError] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    apiRequest('/api/session-requests/mine')
+      .then((sessions) => {
+        if (active) setSession(sessions.find((item) => item.id === sessionId) || null);
+      })
+      .catch((error) => {
+        if (active) setSubmitError(error.message);
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [sessionId]);
 
   // Runs when a star is clicked
   function chooseStars(number) {
@@ -42,7 +61,7 @@ export default function RateSessionPage() {
   }
 
   // Runs when "Submit feedback" is pressed
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault(); // stop the browser from reloading the page
 
     if (stars === 0) {
@@ -51,18 +70,25 @@ export default function RateSessionPage() {
       return;
     }
 
-    // BACKEND TODO: save the rating with POST /api/sessions/:id/rating, e.g.
-    //   body: JSON.stringify({ rating: stars, tags: chosenTags, feedback: comment })
-    updateItem(mySessions, sessionId, { rating: stars, feedbackTags: chosenTags, feedback: comment });
-
-    // Go back to the Past tab. My Sessions shows the message in a Toast,
-    // because this page closes right away.
-    navigate('/my-sessions', { state: { tab: 'past', toastMessage: 'Thanks for your feedback!' } });
+    setIsSubmitting(true);
+    setSubmitError('');
+    try {
+      const result = await apiRequest(`/api/sessions/${encodeURIComponent(sessionId)}/rating`, {
+        method: 'POST',
+        body: JSON.stringify({ rating: stars, tags: chosenTags, feedback: comment }),
+      });
+      navigate('/my-sessions', { state: { tab: 'past', toastMessage: result.message } });
+    } catch (error) {
+      setSubmitError(error.message);
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   // If this session can't be rated, this explains why ('' = it can be rated)
   let problem = '';
-  if (!session) problem = "We couldn't find this session.";
+  if (isLoading) problem = 'Loading session…';
+  else if (!session) problem = "We couldn't find this session.";
   else if (session.status !== 'accepted' || !session.isPast) problem = 'You can rate a session after it is finished.';
   else if (session.rating !== null) problem = 'You already rated this session. Thank you!';
 
@@ -91,7 +117,7 @@ export default function RateSessionPage() {
             /* ===== Message: this session can't be rated ===== */
             <section className="bg-surface-container-lowest rounded-2xl border border-outline-variant p-space-lg flex flex-col items-center gap-space-sm text-center">
               <span aria-hidden="true" className="material-symbols-outlined text-[40px] text-primary">info</span>
-              <p className="font-title-sm text-title-sm text-on-surface">{problem}</p>
+              <p className="font-title-sm text-title-sm text-on-surface">{submitError || problem}</p>
             </section>
           ) : (
             <>
@@ -117,6 +143,7 @@ export default function RateSessionPage() {
                 className="bg-surface-container-lowest rounded-2xl border border-outline-variant p-space-md md:p-space-lg flex flex-col gap-space-lg"
                 onSubmit={handleSubmit}
               >
+                {submitError && <p className="rounded-xl bg-error-container p-space-sm text-on-error-container" role="alert">{submitError}</p>}
                 {/* Stars: every star is a button. aria-pressed tells screen readers which one is chosen. */}
                 <fieldset aria-describedby="stars-error">
                   <legend className="font-title-sm text-title-sm font-bold text-on-surface">How was your session?</legend>
@@ -196,8 +223,9 @@ export default function RateSessionPage() {
                 <button
                   className="min-h-[48px] sm:self-end px-space-lg rounded-xl bg-primary text-on-primary hover:bg-primary-container font-label-lg text-label-lg font-bold transition-colors"
                   type="submit"
+                  disabled={isSubmitting}
                 >
-                  Submit feedback
+                  {isSubmitting ? 'Submitting…' : 'Submit feedback'}
                 </button>
               </form>
             </>

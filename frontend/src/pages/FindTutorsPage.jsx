@@ -1,30 +1,24 @@
 // FindTutorsPage - the tutee's home page.
 // From top to bottom: search box, next session, then the list of tutors.
 // Route: /find-tutors
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Navbar from '../components/Navbar.jsx';
 import BottomNav from '../components/BottomNav.jsx';
 import logoIcon from '../assets/peerlink-icon.png';
-import { tutors, gradeFilters, mySessions, popularTopics, sampleUsers } from '../data/sampleData.js';
-
-// Gets the number from a grade, e.g. 'Grade 11 STEM • Honor Track' -> 11
-function getGradeNumber(gradeText) {
-  return Number(gradeText.split(' ')[1]);
-}
+import { gradeFilters, popularTopics } from '../data/sampleData.js';
+import { useAuth } from '../auth/AuthContext.jsx';
+import { apiRequest } from '../lib/api.js';
 
 export default function FindTutorsPage() {
-  // The tutee's first name for the greeting, e.g. 'Mika Santos' -> 'Mika'
-  const firstName = sampleUsers.tutee.fullName.split(' ')[0];
-  // The tutee's own grade. It is already chosen when the page opens.
-  // BACKEND TODO: use the logged-in student's grade (the `grade` field from GET /api/auth/me)
-  const myGrade = sampleUsers.tutee.grade;
-
-  // The next confirmed session (undefined if there is none).
-  // mySessions is sorted by date, so the first match is the earliest one.
-  // BACKEND TODO: get this from GET /api/session-requests/mine
-  // (use the earliest upcoming one with the status 'accepted').
-  const nextSession = mySessions.find((session) => session.status === 'accepted' && !session.isPast);
+  const { user } = useAuth();
+  const firstName = user.firstName || user.fullName.split(' ')[0];
+  const myGrade = user.grade || 'All Grades';
+  const [tutors, setTutors] = useState([]);
+  const [mySessions, setMySessions] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const [sessionsError, setSessionsError] = useState('');
 
   // What the student typed in the search bar
   const [searchText, setSearchText] = useState('');
@@ -33,27 +27,46 @@ export default function FindTutorsPage() {
   // How the tutors are sorted: 'soonest' or 'rating'
   const [sortBy, setSortBy] = useState('soonest');
 
-  // Show only the tutors who match BOTH the grade and the search text.
-  // BACKEND TODO: send searchText and selectedGrade to the API instead,
-  // e.g. fetch(`/api/tutors?search=${searchText}&grade=${selectedGrade}`)
-  const search = searchText.trim().toLowerCase();
-  const visibleTutors = tutors.filter((tutor) => {
-    // Grade: tutors help students in their own grade or lower (the API uses the same rule)
-    if (selectedGrade !== 'All Grades' && getGradeNumber(tutor.gradeInfo) < getGradeNumber(selectedGrade)) return false;
+  useEffect(() => {
+    let active = true;
+    const query = new URLSearchParams({
+      search: searchText.trim(),
+      grade: selectedGrade === 'All Grades' ? '' : selectedGrade,
+      sort: sortBy === 'soonest' ? 'soonest' : '',
+    });
+    setIsLoading(true);
+    setLoadError('');
+    apiRequest(`/api/tutors?${query}`)
+      .then((result) => {
+        if (active) setTutors(result);
+      })
+      .catch((error) => {
+        if (active) setLoadError(error.message);
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [searchText, selectedGrade, sortBy]);
 
-    // Search: look in the tutor's name, subjects and lessons
-    if (search === '') return true;
-    const words = (tutor.name + ' ' + tutor.topics.join(' ') + ' ' + tutor.lessons.join(' ')).toLowerCase();
-    return words.includes(search);
-  });
+  useEffect(() => {
+    let active = true;
+    apiRequest('/api/session-requests/mine')
+      .then((result) => {
+        if (active) setMySessions(result);
+      })
+      .catch((error) => {
+        if (active) setSessionsError(error.message);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
-  // Sort the list. filter() above made a new list, so this does not change sampleData.
-  // 'soonest' needs no sorting, because sampleData already lists the soonest tutor first.
-  // BACKEND TODO: the API sends the highest rated tutors first. For 'soonest', add
-  // sort=soonest to the request, e.g. GET /api/tutors?sort=soonest
-  if (sortBy === 'rating') {
-    visibleTutors.sort((a, b) => b.rating - a.rating);
-  }
+  const nextSession = mySessions.find((session) => session.status === 'accepted' && !session.isPast);
+  const visibleTutors = tutors;
 
   // Runs when the Search button (or the Enter key) is pressed.
   // The list already updates while typing, so this only scrolls down to the results.
@@ -192,7 +205,7 @@ export default function FindTutorsPage() {
                 </h2>
                 {/* role="status": screen readers read the new number when the list changes */}
                 <p className="font-body-sm text-body-sm text-on-surface-variant" role="status">
-                  {visibleTutors.length} certified peer {visibleTutors.length === 1 ? 'tutor' : 'tutors'} · all sessions are held on campus
+                  {isLoading ? 'Loading tutors…' : `${visibleTutors.length} certified peer ${visibleTutors.length === 1 ? 'tutor' : 'tutors'} · all sessions are held on campus`}
                 </p>
               </div>
               <div className="flex items-center gap-space-sm">
@@ -214,11 +227,22 @@ export default function FindTutorsPage() {
 
             {/* ===== 4. Tutor cards: 1, 2 or 3 in a row, depending on the screen size ===== */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-space-lg">
+              {loadError && <p className="md:col-span-2 lg:col-span-3 rounded-xl bg-error-container p-space-md text-on-error-container" role="alert">{loadError}</p>}
+              {sessionsError && <p className="md:col-span-2 lg:col-span-3 rounded-xl bg-error-container p-space-md text-on-error-container" role="alert">{sessionsError}</p>}
+              {!isLoading && !loadError && visibleTutors.length === 0 && (
+                <p className="md:col-span-2 lg:col-span-3 rounded-xl bg-surface-container-low p-space-md text-on-surface-variant">
+                  No tutors match these filters. <button className="text-primary underline" onClick={clearSearch} type="button">Clear filters</button>
+                </p>
+              )}
               {visibleTutors.map((tutor) => (
                 <article key={tutor.id} className="bg-surface-container-lowest rounded-2xl border border-outline-variant p-space-lg flex flex-col gap-space-md">
                   {/* Top row: photo, name, grade and star rating */}
                   <div className="flex items-center gap-space-md">
-                    <img className="w-16 h-16 shrink-0 rounded-2xl object-cover" alt={'Photo of ' + tutor.name} src={tutor.photo} />
+                    {tutor.photo ? (
+                      <img className="w-16 h-16 shrink-0 rounded-2xl object-cover" alt={'Photo of ' + tutor.name} src={tutor.photo} />
+                    ) : (
+                      <span aria-label={tutor.name} className="w-16 h-16 shrink-0 rounded-2xl bg-primary-container text-on-primary font-title-md flex items-center justify-center">{tutor.initials}</span>
+                    )}
                     <div>
                       <h3 className="font-title-md text-title-md font-bold text-on-surface">{tutor.name}</h3>
                       <p className="font-label-md text-label-md font-medium text-on-surface-variant">{tutor.gradeInfo}</p>

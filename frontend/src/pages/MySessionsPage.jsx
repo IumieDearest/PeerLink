@@ -6,7 +6,7 @@ import Navbar from '../components/Navbar.jsx';
 import BottomNav from '../components/BottomNav.jsx';
 import Footer from '../components/Footer.jsx';
 import Toast from '../components/Toast.jsx';
-import { mySessions, updateItem } from '../data/sampleData.js';
+import { apiRequest } from '../lib/api.js';
 
 // The 3 tabs. The "empty" texts show when a tab has no sessions.
 const tabs = [
@@ -57,8 +57,10 @@ export default function MySessionsPage() {
   // a message for the Toast. If nothing was sent, location.state is null, so we use {}.
   const sentInfo = location.state || {};
 
-  // All of the tutee's sessions. "[...mySessions]" makes a copy of the list.
-  const [sessions, setSessions] = useState([...mySessions]);
+  const [sessions, setSessions] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const [actionError, setActionError] = useState('');
   // Which tab is open: 'upcoming', 'pending' or 'past'
   const [activeTab, setActiveTab] = useState(sentInfo.tab || 'upcoming');
   // The id of the session that is asking "Are you sure?" (null = none)
@@ -70,6 +72,23 @@ export default function MySessionsPage() {
   // so the Toast doesn't show again if the page is refreshed.
   useEffect(() => {
     if (location.state) navigate('/my-sessions', { replace: true });
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    apiRequest('/api/session-requests/mine')
+      .then((result) => {
+        if (active) setSessions(result);
+      })
+      .catch((error) => {
+        if (active) setLoadError(error.message);
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   // The sessions in the open tab.
@@ -86,14 +105,20 @@ export default function MySessionsPage() {
     setConfirmId(null);
   }
 
-  // Saves a change to one session, then updates the page and shows a message
-  // BACKEND TODO: save it with PATCH /api/session-requests/:id. Send { status: 'canceled' }
-  // or { status: 'accepted' }, then load the list again from GET /api/session-requests/mine.
-  function changeSession(session, changes, message) {
-    updateItem(mySessions, session.id, changes);
-    setSessions([...mySessions]); // a new copy tells React that the list changed
-    setConfirmId(null);
-    setToastMessage(message);
+  async function changeSession(session, status, message) {
+    setActionError('');
+    try {
+      const result = await apiRequest(`/api/session-requests/${encodeURIComponent(session.id)}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status }),
+      });
+      const updatedSessions = await apiRequest('/api/session-requests/mine');
+      setSessions(updatedSessions);
+      setConfirmId(null);
+      setToastMessage(result.message || message);
+    } catch (error) {
+      setActionError(error.message);
+    }
   }
 
   // Runs when the student says "Yes" to cancelling
@@ -101,14 +126,13 @@ export default function MySessionsPage() {
   function cancelSession(session) {
     const tutorFirstName = session.tutorName.split(' ')[0];
     const what = getTab(session) === 'upcoming' ? 'Session' : 'Request';
-    changeSession(session, { status: 'canceled' }, `${what} cancelled. ${tutorFirstName} has been notified.`);
+    changeSession(session, 'canceled', `${what} cancelled. ${tutorFirstName} has been notified.`);
   }
 
   // Runs when the student agrees to the new time that the tutor suggested
   function acceptNewTime(session) {
     const tutorFirstName = session.tutorName.split(' ')[0];
-    const changes = { status: 'accepted', timeLabel: session.proposedTime, proposedTime: null };
-    changeSession(session, changes, `New time accepted. ${tutorFirstName} has been notified.`);
+    changeSession(session, 'accepted', `New time accepted. ${tutorFirstName} has been notified.`);
   }
 
   return (
@@ -118,6 +142,10 @@ export default function MySessionsPage() {
 
       <main className="w-full pt-space-md md:pt-space-lg pb-12 bg-surface min-h-[calc(100vh-280px)]">
         <div className="max-w-[1200px] mx-auto w-full px-gutter-mobile md:px-gutter flex flex-col gap-space-lg">
+          {(loadError || actionError) && (
+            <p className="rounded-xl bg-error-container p-space-md text-on-error-container" role="alert">{actionError || loadError}</p>
+          )}
+          {isLoading && <p className="font-body-sm text-on-surface-variant" role="status">Loading your sessions…</p>}
 
           {/* ===== 1. Heading ===== */}
           <div>

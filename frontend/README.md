@@ -5,8 +5,8 @@ This folder is the **front end**, converted from the Google Stitch prototype
 ("PeerLink Tutoring System Prototype") into a real React project.
 
 The backend (Node.js/Express + Supabase) lives in `../backend` (see `backend/README.md`).
-The pages still use sample data until they are connected to it. Every place that
-needs it is marked with a `BACKEND TODO` comment.
+Authentication, tutor search and profiles, session requests, tutor request handling,
+and coordinator application review use the live API. Other pages may still use prototype data.
 
 ---
 
@@ -35,17 +35,17 @@ A dash (–) means the page is new and was not part of the Stitch prototype.
 | URL | File | Stitch screen | What works |
 |---|---|---|---|
 | `/` | `src/pages/HomePage.jsx` | PeerLink Home / About | FAQ accordion, links to sections |
-| `/login` | `src/pages/LoginPage.jsx` | PeerLink Log In | @uspf.edu.ph email check, show/hide password, Forgot Password panel, fake login → Find Tutors |
-| `/signup` | `src/pages/SignUpPage.jsx` | PeerLink Sign Up | 3 steps, password strength + match check, grade buttons, role cards, error messages under each field, welcome pop-up |
+| `/login` | `src/pages/LoginPage.jsx` | PeerLink Log In | API login, token persistence, `/api/auth/me`, and role-based routing |
+| `/signup` | `src/pages/SignUpPage.jsx` | PeerLink Sign Up | API registration and server field errors |
 | `/become-a-tutor` | `src/pages/BecomeTutorPage.jsx` | PeerLink Become a Tutor | Info page. Its apply buttons open the application form |
-| `/become-a-tutor/apply` | `src/pages/TutorApplicationPage.jsx` | – | 3-step application form, error messages under each field, "Application submitted" screen |
-| `/find-tutors` | `src/pages/FindTutorsPage.jsx` | Tutee Home / Find Tutors | Search box, grade menu and topic buttons filter the tutor cards, sort by rating, next session (opens My Sessions), cards open the tutor profile or its request form |
-| `/tutors/:tutorId` | `src/pages/TutorProfilePage.jsx` | Tutor Profile / Request Session | Subject/venue dropdowns, calendar, time slots, favorites, "Request Sent" pop-up, Toast messages. New requests show up in My Sessions |
-| `/my-sessions` | `src/pages/MySessionsPage.jsx` | – | Upcoming, Pending and Past tabs with counts, cancel (asks first), accept a new time, rate a session |
-| `/sessions/:sessionId/rate` | `src/pages/RateSessionPage.jsx` | – | 1 to 5 stars, quick tags, comment |
-| `/tutor-dashboard` | `src/pages/TutorDashboardPage.jsx` | Tutor Dashboard / Requests | Requests come first: accept, suggest another time, or decline with a note. Cards for upcoming sessions, service hours and rating, clickable weekly availability grid, Quick Set, Toast messages (with Undo after accepting) |
-| `/coordinator` | `src/pages/CoordinatorPage.jsx` | Coordinator Portal / Tutor Approvals | Overview: program numbers, applications to review, recent sessions (with the full log), things that need attention, most requested subjects |
-| `/coordinator/applications/:applicationId` | `src/pages/ApplicationReviewPage.jsx` | – | Read an application, then approve it, ask for more info or decline it. Undo, and open the next application |
+| `/become-a-tutor/apply` | `src/pages/TutorApplicationPage.jsx` | – | Authenticated 3-step form submits applications for coordinator review |
+| `/find-tutors` | `src/pages/FindTutorsPage.jsx` | Tutee Home / Find Tutors | Live `/api/tutors` search, filters, sorting, and next session |
+| `/tutors/:tutorId` | `src/pages/TutorProfilePage.jsx` | Tutor Profile / Request Session | Live tutor details and availability, favorites, and session-request submission |
+| `/my-sessions` | `src/pages/MySessionsPage.jsx` | – | Live sessions and requests, cancel, accept a proposed time, and rate |
+| `/sessions/:sessionId/rate` | `src/pages/RateSessionPage.jsx` | – | Saves ratings, tags, and comments through the API |
+| `/tutor-dashboard` | `src/pages/TutorDashboardPage.jsx` | Tutor Dashboard / Requests | Live requests, stats and availability; accept, reschedule, decline, and undo |
+| `/coordinator` | `src/pages/CoordinatorPage.jsx` | Coordinator Portal / Tutor Approvals | Live program stats, applications, and recent sessions |
+| `/coordinator/applications/:applicationId` | `src/pages/ApplicationReviewPage.jsx` | – | Loads application details and submits approve, request-info, decline, or undo decisions |
 | `/profile` | `src/pages/ProfilePage.jsx` | – | Edit your info, change password, switch between Tutee and Tutor mode (Carlo only) |
 | any other URL | `src/pages/NotFoundPage.jsx` | – | "We can't find that page" message |
 
@@ -97,16 +97,18 @@ Find icon names at https://fonts.google.com/icons.
 
 ---
 
-## 4. Adding the backend (next step)
+## 4. Backend connection and endpoints
 
-1. Search the project for **`BACKEND TODO`**. Each one says which API call belongs there.
-2. The fake lists in `src/data/sampleData.js` show the **shape of the data** each page
-   expects (field names). Make your API return the same fields and the pages keep working.
-3. Suggested endpoints (from the TODO comments):
+The frontend defaults to `http://localhost:5000`. To use another API host, set
+`VITE_API_URL` in `frontend/.env` (for example `VITE_API_URL=https://peerlink-api.example.com`).
+For backend and Supabase setup, see `../backend/README.md`. Search for **`BACKEND TODO`**
+to find controls and pages that still need API integration.
+
+The connected flows use these endpoints:
 
 | Method | Endpoint | Used by |
 |---|---|---|
-| POST | `/api/auth/login` | LoginPage |
+| POST, GET | `/api/auth/login`, `/api/auth/me` | LoginPage, AuthProvider |
 | POST | `/api/auth/forgot-password` | LoginPage |
 | POST | `/api/auth/register` | SignUpPage |
 | GET | `/api/tutors?search=&grade=&sort=` | FindTutorsPage |
@@ -114,16 +116,13 @@ Find icon names at https://fonts.google.com/icons.
 | GET | `/api/tutors/:id/availability` | TutorProfilePage, TutorDashboardPage |
 | PUT | `/api/tutors/:id/availability` | TutorDashboardPage |
 | POST | `/api/session-requests` | TutorProfilePage |
-| GET | `/api/tutors/:id/requests?status=pending` | TutorDashboardPage |
-| GET | `/api/tutors/:id/requests?status=accepted&upcoming=true` | TutorDashboardPage ("Coming up") |
+| GET | `/api/tutors/:id/requests` | TutorDashboardPage |
 | GET | `/api/tutors/:id/stats` | TutorDashboardPage (service hours and rating) |
 | PATCH | `/api/session-requests/:id` | TutorDashboardPage (accept / undo / reschedule / decline), MySessionsPage (cancel / accept a new time) |
-| GET | `/api/session-requests/mine` | MySessionsPage, FindTutorsPage (next session), RateSessionPage |
+| GET | `/api/session-requests/mine` | TutorDashboardPage, MySessionsPage, FindTutorsPage, RateSessionPage |
 | POST | `/api/sessions/:id/rating` | RateSessionPage |
 | POST | `/api/tutor-applications` | TutorApplicationPage |
-| GET, PUT | `/api/users/me` | ProfilePage, Navbar |
-| PUT | `/api/users/me/password` | ProfilePage |
-| GET | `/api/coordinator/applications?status=pending` | CoordinatorPage |
+| GET | `/api/coordinator/applications?status=pending` or `?status=all` | CoordinatorPage, ApplicationReviewPage |
 | GET | `/api/coordinator/sessions` | CoordinatorPage |
 | GET | `/api/coordinator/stats` | CoordinatorPage |
 | GET, PATCH | `/api/tutor-applications/:id` | ApplicationReviewPage |
@@ -134,17 +133,10 @@ Find icon names at https://fonts.google.com/icons.
 
 ## 5. Things to know
 
-- **Pretend database:** when you cancel or rate a session, review an application or edit your profile,
-  the page changes the item in `sampleData.js` (often with the `updateItem` function), so the other
-  pages can see it too. **Refreshing the browser, or typing a new URL, resets everything.** To see the
-  changes on another page, use the links and buttons. (The Tutor Dashboard's requests and availability
-  grid reset when you leave that page.)
-- **One fake user per role:** if Carlo switches to Tutee mode and opens Find Tutors, that page still
-  shows Mika. With a real login, it will always be the same person.
+- **Remaining prototype data:** screens and controls not yet connected may still read from
+  `sampleData.js`; those changes are temporary and reset when the page is refreshed.
 - **Photos** (tutors, students, campus) still load from Stitch's image links
   (`lh3.googleusercontent.com`). They may stop working someday, so download the ones
   you want into `src/assets/` or `public/` and update the `src`.
-- The Navbar shows one fake user per role (**Mika Santos**, **Carlo Reyes** or **Ms. Elena Fernandez**)
-  from `sampleUsers` in `sampleData.js`. After login works, swap in the real user.
 - The latest Stitch update ("update screens based on review notes") **failed to generate**
   in Stitch, so these pages are the version from before those notes.

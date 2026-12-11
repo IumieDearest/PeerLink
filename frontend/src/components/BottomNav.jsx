@@ -12,6 +12,7 @@
 import { Link, useLocation } from 'react-router-dom';
 import findCurrentLink from './findCurrentLink.js';
 import prepareLinks from './prepareLinks.js';
+import { useAuth } from '../auth/AuthContext.jsx';
 
 // The tabs for each role. `icon` is a Material Symbols icon name.
 // Links with a # open a page and scroll to one section of it (see Navbar.jsx).
@@ -34,7 +35,7 @@ const roleTabs = {
   // Coordinators open their profile by tapping their name at the top.
   coordinator: [
     { label: 'Overview', icon: 'dashboard', to: '/coordinator' },
-    { label: 'Applications', icon: 'how_to_reg', to: '/coordinator/applications/' },
+    { label: 'Applications', icon: 'how_to_reg', to: '/coordinator#applications' },
     // TODO: there are no Session Log and Reports pages yet, so these open sections of the Overview page
     { label: 'Session Log', icon: 'list_alt', to: '/coordinator#session-log' },
     { label: 'Reports', icon: 'bar_chart', to: '/coordinator#reports' },
@@ -49,12 +50,13 @@ const columnClasses = {
 };
 
 // "userKey = role" means: if no userKey is given, use the role
-export default function BottomNav({ role, userKey = role }) {
+export default function BottomNav({ role }) {
   // The current URL, so we know which tab to highlight
   const location = useLocation();
+  const { user } = useAuth();
 
   // Pick the tabs for this role, and find the current one
-  const tabs = prepareLinks(roleTabs[role], userKey);
+  const tabs = prepareLinks(roleTabs[role], user);
   const currentTab = findCurrentLink(tabs, location);
 
   // Look of one tab: navy and bold if it is the current one, gray if not

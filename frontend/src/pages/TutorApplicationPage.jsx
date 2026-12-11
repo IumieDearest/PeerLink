@@ -6,7 +6,9 @@ import Navbar from '../components/Navbar.jsx';
 import BottomNav from '../components/BottomNav.jsx';
 import FieldError from '../components/FieldError.jsx';
 import Footer from '../components/Footer.jsx';
-import { gradeFilters, placeChoices, sampleUsers, subjectChoices, timeChoices, weekDays } from '../data/sampleData.js';
+import { gradeFilters, placeChoices, subjectChoices, timeChoices, weekDays } from '../data/sampleData.js';
+import { useAuth } from '../auth/AuthContext.jsx';
+import { apiRequest } from '../lib/api.js';
 
 // The name of each step
 const stepTitles = ['Subjects and grades', 'Available times', 'About you'];
@@ -25,7 +27,7 @@ const labelClass = 'font-label-lg text-label-lg text-on-surface';
 
 // Gets the number from a grade, e.g. 'Grade 11 SHS' -> 11
 function getGradeNumber(gradeText) {
-  return Number(gradeText.split(' ')[1]);
+  return Number(gradeText?.split(' ')[1]) || 0;
 }
 
 // True if the text is a number from `lowest` to 100
@@ -34,8 +36,7 @@ function isGradeFrom(lowest, text) {
 }
 
 export default function TutorApplicationPage() {
-  // The student who is applying
-  const user = sampleUsers.tutee;
+  const { user } = useAuth();
   const myGradeNumber = getGradeNumber(user.grade);
 
   // Which step is showing: 1, 2 or 3
@@ -45,6 +46,9 @@ export default function TutorApplicationPage() {
   // true = the application was sent, so we show the success screen.
   // It starts as true if the student already applied before.
   const [isSubmitted, setIsSubmitted] = useState(user.tutorStatus === 'pending');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
+  const [submitMessage, setSubmitMessage] = useState('The coordinator will review it within 3 school days.');
 
   // Everything the student chooses or types, kept in one object
   const [form, setForm] = useState({
@@ -68,6 +72,7 @@ export default function TutorApplicationPage() {
   function updateField(fieldName, value) {
     setForm({ ...form, [fieldName]: value });
     setErrors({ ...errors, [fieldName]: '' });
+    setSubmitError('');
   }
 
   // For the checkboxes: adds a choice to a list, or removes it if it is already there
@@ -125,8 +130,9 @@ export default function TutorApplicationPage() {
   }
 
   // Runs when "Continue" or "Submit application" is pressed
-  function handleNext(event) {
+  async function handleNext(event) {
     event.preventDefault(); // stop the browser from reloading the page
+    if (isSubmitting) return;
 
     const problems = checkStep(currentStep);
     setErrors(problems);
@@ -141,16 +147,32 @@ export default function TutorApplicationPage() {
       return;
     }
 
-    // BACKEND TODO: send the application to the server, e.g.
-    //   await fetch('http://localhost:5000/api/tutor-applications', {
-    //     method: 'POST',
-    //     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-    //     body: JSON.stringify(form),
-    //   });
-    // If something is wrong, the answer says which field, e.g. { error: '...', field: 'gwa' }
-    sampleUsers.tutee.tutorStatus = 'pending'; // remember it in our pretend database
-    setIsSubmitted(true);
-    window.scrollTo(0, 0);
+    setIsSubmitting(true);
+    setSubmitError('');
+    try {
+      const result = await apiRequest('/api/tutor-applications', {
+        method: 'POST',
+        body: JSON.stringify(form),
+      });
+      setSubmitMessage(result.message);
+      setIsSubmitted(true);
+      window.scrollTo(0, 0);
+    } catch (error) {
+      if (error.field) {
+        const stepByField = {
+          subjects: 1,
+          helpGrades: 1,
+          availableDays: 2,
+          availableTimes: 2,
+        };
+        setCurrentStep(stepByField[error.field] || 3);
+        setErrors({ [error.field]: error.message });
+      } else {
+        setSubmitError(error.message);
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   // Draws one group of checkboxes, with its title, hint and error message.
@@ -197,7 +219,13 @@ export default function TutorApplicationPage() {
     infoMessage = {
       icon: 'task_alt',
       title: 'Application submitted',
-      text: 'The coordinator will review it within 3 school days.',
+      text: submitMessage,
+    };
+  } else if (user.tutorStatus === 'approved') {
+    infoMessage = {
+      icon: 'verified',
+      title: 'You are already an approved tutor',
+      text: 'Your tutor profile and schedule are available from the Tutor Dashboard.',
     };
   } else if (myGradeNumber < LOWEST_GRADE_LEVEL) {
     infoMessage = {
@@ -214,6 +242,7 @@ export default function TutorApplicationPage() {
 
       <main className="w-full pt-space-md md:pt-space-lg pb-12 bg-surface min-h-[calc(100vh-280px)]">
         <div className="max-w-3xl mx-auto w-full px-gutter-mobile md:px-gutter flex flex-col gap-space-lg">
+          {submitError && <p className="rounded-xl bg-error-container p-space-md text-on-error-container" role="alert">{submitError}</p>}
 
           {infoMessage ? (
             /* ===== Message screen: application sent, or the student can't apply yet ===== */
@@ -399,10 +428,11 @@ export default function TutorApplicationPage() {
                   )}
                   {/* "sm:ml-auto" keeps this button on the right, even in step 1 */}
                   <button
-                    className="min-h-[48px] sm:ml-auto px-space-lg rounded-xl bg-primary text-on-primary hover:bg-primary-container font-label-lg text-label-lg font-bold transition-colors"
+                    className="min-h-[48px] sm:ml-auto px-space-lg rounded-xl bg-primary text-on-primary hover:bg-primary-container font-label-lg text-label-lg font-bold transition-colors disabled:opacity-60"
                     type="submit"
+                    disabled={isSubmitting}
                   >
-                    {currentStep === 3 ? 'Submit application' : 'Continue'}
+                    {isSubmitting ? 'Submitting…' : currentStep === 3 ? 'Submit application' : 'Continue'}
                   </button>
                 </div>
               </form>

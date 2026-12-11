@@ -8,7 +8,7 @@ import FieldError from '../components/FieldError.jsx';
 import Footer from '../components/Footer.jsx';
 import Toast from '../components/Toast.jsx';
 import daysAgoText from '../components/daysAgoText.js';
-import { tutorApplications, updateItem } from '../data/sampleData.js';
+import { apiRequest } from '../lib/api.js';
 
 // The text and colors of the status tag
 const statusTags = {
@@ -89,8 +89,12 @@ export default function ApplicationReviewPage() {
   // e.g. /coordinator/applications/application-1 -> 'application-1'
   const { applicationId } = useParams();
 
-  // All the applications. "[...tutorApplications]" makes a copy of the list.
-  const [applications, setApplications] = useState([...tutorApplications]);
+  const [applications, setApplications] = useState([]);
+  const [application, setApplication] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+  const [loadError, setLoadError] = useState('');
+  const [actionError, setActionError] = useState('');
   // Which decision is selected: 'approved', 'waiting', 'declined' or '' (none yet)
   const [choice, setChoice] = useState('');
   // The note to the student, and the error message under it
@@ -102,23 +106,51 @@ export default function ApplicationReviewPage() {
   // "Next application" opens this same page with a different id, so React keeps the old
   // values above. This runs when the id changes, so each application starts with an empty panel.
   useEffect(() => {
+    let active = true;
     setChoice('');
     setNote('');
     setNoteError('');
+    setLoadError('');
+    setActionError('');
+    setApplication(null);
+    setIsLoading(true);
+    Promise.all([
+      apiRequest(`/api/tutor-applications/${encodeURIComponent(applicationId)}`),
+      apiRequest('/api/coordinator/applications?status=all'),
+    ])
+      .then(([item, allApplications]) => {
+        if (!active) return;
+        setApplication(item);
+        setApplications(allApplications);
+      })
+      .catch((error) => {
+        if (active) setLoadError(error.message);
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [applicationId]);
 
-  // Find the application with this id (undefined if there is none)
-  // BACKEND TODO: load it with GET /api/tutor-applications/:id
-  const application = applications.find((item) => item.id === applicationId);
+  if (isLoading) {
+    return (
+      <div className="pb-16 md:pb-0 bg-surface font-body-md text-on-surface antialiased">
+        <Navbar role="coordinator" />
+        <main className="min-h-[calc(100vh-280px)] p-space-xl text-center" role="status">Loading application…</main>
+        <BottomNav role="coordinator" />
+      </div>
+    );
+  }
 
-  // If there is no application with this id, show a short message instead
   if (!application) {
     return (
       <div className="pb-16 md:pb-0 bg-surface font-body-md text-on-surface antialiased">
         <Navbar role="coordinator" />
         <main className="w-full px-gutter-mobile py-space-xl min-h-[calc(100vh-280px)] flex flex-col items-center gap-space-md text-center">
           <span aria-hidden="true" className="material-symbols-outlined text-[48px] text-primary">search_off</span>
-          <h1 className="font-headline-md text-headline-md font-bold text-primary">We couldn't find this application</h1>
+          <h1 className="font-headline-md text-headline-md font-bold text-primary">{loadError || "We couldn't find this application"}</h1>
           <Link className="min-h-[44px] flex items-center text-primary hover:underline font-label-lg text-label-lg" to="/coordinator">
             Back to applications
           </Link>
@@ -155,16 +187,24 @@ export default function ApplicationReviewPage() {
     setNoteError('');
   }
 
-  // Saves a new status and note, then updates the page and shows a message
-  // BACKEND TODO: save it with PATCH /api/tutor-applications/:id, e.g.
-  //   body: JSON.stringify({ decision: choice, note: note })
-  // When approved, the server also changes the student's role, so they become a tutor.
-  // (A tutee is saved as 'both', so they can tutor and still ask for help.)
-  // "Undo" sends { decision: 'pending' }.
-  function saveDecision(newStatus, newNote, message) {
-    updateItem(tutorApplications, application.id, { status: newStatus, reviewNote: newNote });
-    setApplications([...tutorApplications]); // a new copy tells React that the list changed
-    setToastMessage(message);
+  async function saveDecision(newStatus, newNote, message) {
+    setIsSaving(true);
+    setActionError('');
+    try {
+      const result = await apiRequest(`/api/tutor-applications/${encodeURIComponent(application.id)}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ decision: newStatus, note: newNote || '' }),
+      });
+      setApplication((current) => ({ ...current, status: newStatus, reviewNote: newNote }));
+      setApplications((current) => current.map((item) => (
+        item.id === application.id ? { ...item, status: newStatus, reviewNote: newNote } : item
+      )));
+      setToastMessage(result.message || message);
+    } catch (error) {
+      setActionError(error.message);
+    } finally {
+      setIsSaving(false);
+    }
   }
 
   // Runs when the confirm button is pressed
@@ -194,6 +234,7 @@ export default function ApplicationReviewPage() {
 
       <main className="w-full pt-space-md md:pt-space-lg pb-12 bg-surface min-h-[calc(100vh-280px)]">
         <div className="max-w-[1200px] mx-auto w-full px-gutter-mobile md:px-gutter flex flex-col gap-space-lg">
+          {actionError && <p className="rounded-xl bg-error-container p-space-md text-on-error-container" role="alert">{actionError}</p>}
 
           {/* ===== 1. Back link, then the applicant's name and status ===== */}
           <div className="flex flex-col gap-space-sm">
@@ -320,6 +361,7 @@ export default function ApplicationReviewPage() {
                   <button
                     className="w-full min-h-[44px] px-space-md rounded-xl text-primary hover:bg-surface-container-low font-label-lg text-label-lg transition-colors"
                     type="button"
+                    disabled={isSaving}
                     onClick={undoDecision}
                   >
                     Undo
@@ -377,13 +419,14 @@ export default function ApplicationReviewPage() {
                   <button
                     className={
                       'min-h-[48px] px-space-md rounded-xl font-label-lg text-label-lg font-bold transition-colors ' +
-                      (chosenDecision ? chosenDecision.buttonColors : 'bg-surface-container-high text-on-surface-variant cursor-not-allowed')
+                      (chosenDecision ? chosenDecision.buttonColors : 'bg-surface-container-high text-on-surface-variant cursor-not-allowed') +
+                      (isSaving ? ' opacity-60' : '')
                     }
-                    disabled={!chosenDecision}
+                    disabled={!chosenDecision || isSaving}
                     type="button"
                     onClick={handleConfirm}
                   >
-                    {chosenDecision ? chosenDecision.buttonLabel : 'Choose a decision first'}
+                    {isSaving ? 'Saving decision…' : chosenDecision ? chosenDecision.buttonLabel : 'Choose a decision first'}
                   </button>
                 </>
               )}

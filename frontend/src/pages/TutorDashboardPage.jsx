@@ -2,21 +2,27 @@
 // From top to bottom: requests to answer (with 3 small cards beside them),
 // weekly availability, then past sessions.
 // Route: /tutor-dashboard
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Navbar from '../components/Navbar.jsx';
 import BottomNav from '../components/BottomNav.jsx';
 import Toast from '../components/Toast.jsx';
 import logoIcon from '../assets/peerlink-icon.png';
-import { incomingRequests, sampleUsers, tutorStats, upcomingSessions, weekDays, weeklySchedule } from '../data/sampleData.js';
-
-// How full the service hours bar is, from 0 to 100 percent.
-// Math.min stops it at 100, because a tutor can have more hours than needed.
-const hoursPercent = Math.min(100, (tutorStats.hoursDone / tutorStats.hoursNeeded) * 100);
+import { useAuth } from '../auth/AuthContext.jsx';
+import { apiRequest } from '../lib/api.js';
 
 export default function TutorDashboardPage() {
-  // The tutor's first name for the greeting, e.g. 'Carlo Reyes' -> 'Carlo'
-  const tutorFirstName = sampleUsers.tutor.fullName.split(' ')[0];
+  const { user } = useAuth();
+  const tutorFirstName = user.firstName || user.fullName.split(' ')[0];
+  const [incomingRequests, setIncomingRequests] = useState([]);
+  const [upcomingSessions, setUpcomingSessions] = useState([]);
+  const [pastSessions, setPastSessions] = useState([]);
+  const [tutorStats, setTutorStats] = useState({ hoursDone: 0, hoursNeeded: 30, rating: 0, tuteeCount: 0 });
+  const [weekDays, setWeekDays] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const [actionError, setActionError] = useState('');
+  const [isSavingAvailability, setIsSavingAvailability] = useState(false);
 
   // What happened to each request, e.g. { 'request-1': { type: 'accepted' } }
   const [requestResults, setRequestResults] = useState({});
@@ -26,7 +32,7 @@ export default function TutorDashboardPage() {
   const [declineNote, setDeclineNote] = useState('');
 
   // The weekly availability grid (starts with the sample schedule)
-  const [schedule, setSchedule] = useState(weeklySchedule);
+  const [schedule, setSchedule] = useState([]);
   // Shows "Applied!" on the Quick Set button for a moment
   const [quickSetDone, setQuickSetDone] = useState(false);
 
@@ -37,6 +43,48 @@ export default function TutorDashboardPage() {
 
   // How many requests still need an answer
   const pendingCount = incomingRequests.filter((request) => !requestResults[request.id]).length;
+  const hoursPercent = tutorStats.hoursNeeded > 0
+    ? Math.min(100, (tutorStats.hoursDone / tutorStats.hoursNeeded) * 100)
+    : 0;
+
+  useEffect(() => {
+    let active = true;
+    setIsLoading(true);
+    setLoadError('');
+    Promise.all([
+      apiRequest(`/api/tutors/${encodeURIComponent(user.id)}/requests`),
+      apiRequest(`/api/tutors/${encodeURIComponent(user.id)}/stats`),
+      apiRequest(`/api/tutors/${encodeURIComponent(user.id)}/availability`),
+    ])
+      .then(([requests, stats, availability]) => {
+        if (!active) return;
+        const today = new Date();
+        const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+        setIncomingRequests(requests.filter((request) => request.status === 'pending'));
+        setUpcomingSessions(
+          requests
+            .filter((request) => request.status === 'accepted' && request.date >= todayKey)
+            .sort((a, b) => a.date.localeCompare(b.date)),
+        );
+        setPastSessions(
+          requests
+            .filter((request) => request.status === 'accepted' && request.date < todayKey)
+            .sort((a, b) => b.date.localeCompare(a.date)),
+        );
+        setTutorStats(stats);
+        setWeekDays(availability.weekDays);
+        setSchedule(availability.schedule);
+      })
+      .catch((error) => {
+        if (active) setLoadError(error.message);
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [user.id]);
 
   // Opens a little box under a card, or closes it if it is already open.
   // Only one box can be open at a time. boxName looks like 'request-1-decline'.
@@ -58,57 +106,109 @@ export default function TutorDashboardPage() {
     setOpenBox(null);
   }
 
-  // BACKEND TODO for the 3 functions below: tell the server, e.g.
-  //   await fetch(`http://localhost:5000/api/session-requests/${requestId}`, {
-  //     method: 'PATCH',
-  //     headers: { 'Content-Type': 'application/json' },
-  //     body: JSON.stringify({ status: 'accepted' }),
-  //   });
-  // firstName is the student's first name, for the Toast message.
-  function acceptRequest(requestId, firstName) {
-    saveResult(requestId, { type: 'accepted' });
-    showToast(`Request accepted. ${firstName} has been notified.`, requestId);
+  async function acceptRequest(requestId, firstName) {
+    setActionError('');
+    try {
+      await apiRequest(`/api/session-requests/${encodeURIComponent(requestId)}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status: 'accepted' }),
+      });
+      saveResult(requestId, { type: 'accepted' });
+      showToast(`Request accepted. ${firstName} has been notified.`, requestId);
+    } catch (error) {
+      setActionError(error.message);
+    }
   }
-  function rescheduleRequest(requestId, newTime, firstName) {
-    saveResult(requestId, { type: 'rescheduled', newTime: newTime });
-    showToast(`New time sent to ${firstName}.`);
+  async function rescheduleRequest(requestId, newTime, firstName) {
+    setActionError('');
+    try {
+      await apiRequest(`/api/session-requests/${encodeURIComponent(requestId)}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status: 'rescheduled', newTime }),
+      });
+      saveResult(requestId, { type: 'rescheduled', newTime });
+      showToast(`New time sent to ${firstName}.`);
+    } catch (error) {
+      setActionError(error.message);
+    }
   }
-  function declineRequest(requestId, firstName) {
-    saveResult(requestId, { type: 'declined', note: declineNote });
-    showToast(`Request declined. ${firstName} will be shown other tutors.`);
+  async function declineRequest(requestId, firstName) {
+    setActionError('');
+    try {
+      await apiRequest(`/api/session-requests/${encodeURIComponent(requestId)}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status: 'declined', note: declineNote }),
+      });
+      saveResult(requestId, { type: 'declined', note: declineNote });
+      showToast(`Request declined. ${firstName} will be shown other tutors.`);
+    } catch (error) {
+      setActionError(error.message);
+    }
   }
 
   // "Undo" button in the Toast: puts the accepted request back to pending.
   // A request with no saved result is pending, so we copy the results and delete this one.
   // BACKEND TODO: undo it on the server too, with PATCH /api/session-requests/:id
   // and { status: 'pending' }
-  function undoAccept() {
-    const newResults = { ...requestResults };
-    delete newResults[undoRequestId];
-    setRequestResults(newResults);
-    showToast(''); // hide the Toast
+  async function undoAccept() {
+    if (!undoRequestId) return;
+    setActionError('');
+    try {
+      await apiRequest(`/api/session-requests/${encodeURIComponent(undoRequestId)}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status: 'pending' }),
+      });
+      const newResults = { ...requestResults };
+      delete newResults[undoRequestId];
+      setRequestResults(newResults);
+      showToast('');
+    } catch (error) {
+      setActionError(error.message);
+    }
   }
 
-  // Switch one cell between "Available" and "busy"
-  // BACKEND TODO: save the new grid with PUT /api/tutors/:id/availability
+  async function saveSchedule(newSchedule, previousSchedule) {
+    setSchedule(newSchedule);
+    setIsSavingAvailability(true);
+    setActionError('');
+    try {
+      const result = await apiRequest(`/api/tutors/${encodeURIComponent(user.id)}/availability`, {
+        method: 'PUT',
+        body: JSON.stringify({ schedule: newSchedule }),
+      });
+      setSchedule(result.schedule);
+      return true;
+    } catch (error) {
+      setSchedule(previousSchedule);
+      setActionError(error.message);
+      return false;
+    } finally {
+      setIsSavingAvailability(false);
+    }
+  }
+
   function toggleCell(rowIndex, dayIndex) {
+    if (isSavingAvailability) return;
     const newSchedule = schedule.map((row, r) => ({
       ...row,
       cells: row.cells.map((cell, d) => (r === rowIndex && d === dayIndex ? { ...cell, available: !cell.available } : cell)),
     }));
-    setSchedule(newSchedule);
+    saveSchedule(newSchedule, schedule);
   }
 
   // Quick Set: make 3 PM - 6 PM free from Monday to Thursday
   function quickSetSchedule() {
+    if (isSavingAvailability) return;
     const newSchedule = schedule.map((row, r) => ({
       ...row,
       cells: row.cells.map((cell, d) => (r >= 3 && d <= 3 ? { ...cell, available: true } : cell)),
     }));
-    setSchedule(newSchedule);
-    setQuickSetDone(true);
-    setTimeout(() => setQuickSetDone(false), 1200);
-    showToast('Availability updated.');
+    saveSchedule(newSchedule, schedule).then((saved) => {
+      if (!saved) return;
+      setQuickSetDone(true);
+      setTimeout(() => setQuickSetDone(false), 1200);
+      showToast('Availability updated.');
+    });
   }
 
   return (
@@ -119,6 +219,9 @@ export default function TutorDashboardPage() {
 
       <main className="w-full pt-space-md md:pt-space-lg pb-12 bg-surface min-h-[calc(100vh-280px)]">
         <div className="max-w-[1200px] mx-auto w-full px-gutter-mobile md:px-gutter flex flex-col gap-space-lg">
+          {(loadError || actionError) && (
+            <p className="rounded-xl bg-error-container p-space-md text-on-error-container" role="alert">{actionError || loadError}</p>
+          )}
 
           {/* ===== 1. Greeting ===== */}
           <div>
@@ -148,6 +251,10 @@ export default function TutorDashboardPage() {
               </div>
 
               {/* One card for each request */}
+              {isLoading && <p className="font-body-sm text-on-surface-variant" role="status">Loading your requests…</p>}
+              {!isLoading && incomingRequests.length === 0 && (
+                <p className="rounded-xl bg-surface-container-low p-space-md text-on-surface-variant">You have no pending session requests.</p>
+              )}
               {incomingRequests.map((request) => {
                 const result = requestResults[request.id]; // undefined while still pending
 
@@ -198,7 +305,11 @@ export default function TutorDashboardPage() {
                   <article key={request.id} className="bg-surface-container-lowest rounded-2xl border border-outline-variant p-space-md md:p-space-lg flex flex-col gap-space-md">
                     {/* Student's photo, name and grade. Only urgent requests get the red tag. */}
                     <div className="flex items-center gap-space-md">
-                      <img className="w-12 h-12 shrink-0 rounded-full object-cover" alt={'Photo of ' + request.studentName} src={request.photo} />
+                      {request.photo ? (
+                        <img className="w-12 h-12 shrink-0 rounded-full object-cover" alt={'Photo of ' + request.studentName} src={request.photo} />
+                      ) : (
+                        <span className="w-12 h-12 shrink-0 rounded-full bg-primary-container text-on-primary font-label-lg flex items-center justify-center">{request.initials}</span>
+                      )}
                       <div className="flex-1">
                         <h3 className="font-title-md text-title-md font-bold text-on-surface">{request.studentName}</h3>
                         <p className="font-label-md text-label-md font-medium text-on-surface-variant">{request.gradeLabel}</p>
@@ -336,6 +447,7 @@ export default function TutorDashboardPage() {
                       <p className="font-body-sm text-body-sm text-on-surface-variant">{session.venue}</p>
                     </li>
                   ))}
+                  {!isLoading && upcomingSessions.length === 0 && <li className="font-body-sm text-on-surface-variant">No accepted sessions coming up.</li>}
                 </ul>
                 {/* TODO: there is no My Schedule page yet, so this scrolls to the availability grid below */}
                 <Link
@@ -412,7 +524,7 @@ export default function TutorDashboardPage() {
                     <span className="font-label-md text-label-md text-on-surface-variant">In-Class / Committed</span>
                   </div>
                 </div>
-                <button className="flex items-center gap-space-xs px-space-md py-space-sm rounded-xl bg-secondary-fixed text-on-secondary-fixed hover:bg-secondary-container font-label-md text-label-md transition-colors min-h-[44px]" id="quick-set-btn" onClick={quickSetSchedule} type="button">
+                <button className="flex items-center gap-space-xs px-space-md py-space-sm rounded-xl bg-secondary-fixed text-on-secondary-fixed hover:bg-secondary-container font-label-md text-label-md transition-colors min-h-[44px] disabled:opacity-60" id="quick-set-btn" onClick={quickSetSchedule} type="button" disabled={isSavingAvailability}>
                   <span aria-hidden="true" className={`material-symbols-outlined text-[18px] ${quickSetDone ? 'animate-spin' : ''}`}>{quickSetDone ? 'sync' : 'flash_on'}</span>
                   <span>{quickSetDone ? 'Applied!' : 'Quick Set: Free after 3:30 PM Mon-Thu'}</span>
                 </button>
@@ -437,6 +549,7 @@ export default function TutorDashboardPage() {
                         key={dayIndex}
                         type="button"
                         onClick={() => toggleCell(rowIndex, dayIndex)}
+                        disabled={isSavingAvailability}
                         className={
                           cell.available
                             ? 'sched-cell h-11 rounded-lg bg-tertiary-container text-on-tertiary font-label-md text-label-md transition-all'
@@ -493,93 +606,34 @@ export default function TutorDashboardPage() {
                   </tr>
                 </thead>
                 <tbody className="font-body-sm text-body-sm">
-                  {/* Row 1 */}
-                  <tr className="hover:bg-surface-container-low/50 transition-colors">
-                    <td className="py-space-md px-space-md font-medium text-on-surface whitespace-nowrap">Nov 10, 2026</td>
-                    <td className="py-space-md px-space-md">
-                      <div className="flex items-center gap-space-xs">
-                        <span className="w-7 h-7 shrink-0 rounded-full bg-surface-container-high text-primary font-label-md text-label-md flex items-center justify-center font-bold">AL</span>
-                        <span className="font-label-md text-label-md text-on-surface">A. L. (Gr. 10 - St. Thomas)</span>
-                      </div>
-                    </td>
-                    <td className="py-space-md px-space-md">
-                      <span className="px-space-sm py-0.5 rounded bg-surface-container text-primary font-label-md text-label-md font-semibold">Geometry: Circle Theorems</span>
-                    </td>
-                    <td className="py-space-md px-space-md font-medium text-on-surface">1.5 hrs</td>
-                    <td className="py-space-md px-space-md">
-                      <div className="flex items-center text-secondary font-semibold font-label-md text-label-md">
-                        <span>5.0</span>
-                        <span aria-hidden="true" className="material-symbols-outlined text-[16px] ml-0.5" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
-                      </div>
-                    </td>
-                    <td className="py-space-md px-space-md italic text-on-surface max-w-xs">
-                      “Kuya Carlo drew circular chord diagrams step-by-step. Passed my quiz with 94%!”
-                    </td>
-                    <td className="py-space-md px-space-md">
-                      <span className="px-space-sm py-0.5 rounded-full bg-surface-container-high text-tertiary-container font-label-md text-label-md font-bold whitespace-nowrap inline-flex items-center gap-1">
-                        <span aria-hidden="true" className="material-symbols-outlined text-[14px]">check</span>
-                        {' '}Ms. Fernandez (Math)
-                      </span>
-                    </td>
-                  </tr>
-                  {/* Row 2 */}
-                  <tr className="hover:bg-surface-container-low/50 transition-colors">
-                    <td className="py-space-md px-space-md font-medium text-on-surface whitespace-nowrap">Nov 07, 2026</td>
-                    <td className="py-space-md px-space-md">
-                      <div className="flex items-center gap-space-xs">
-                        <span className="w-7 h-7 shrink-0 rounded-full bg-surface-container-high text-primary font-label-md text-label-md flex items-center justify-center font-bold">CB</span>
-                        <span className="font-label-md text-label-md text-on-surface">C. B. (Gr. 9 - St. Jude)</span>
-                      </div>
-                    </td>
-                    <td className="py-space-md px-space-md">
-                      <span className="px-space-sm py-0.5 rounded bg-surface-container text-primary font-label-md text-label-md font-semibold">Algebra: Linear Equations</span>
-                    </td>
-                    <td className="py-space-md px-space-md font-medium text-on-surface">1.0 hr</td>
-                    <td className="py-space-md px-space-md">
-                      <div className="flex items-center text-secondary font-semibold font-label-md text-label-md">
-                        <span>5.0</span>
-                        <span aria-hidden="true" className="material-symbols-outlined text-[16px] ml-0.5" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
-                      </div>
-                    </td>
-                    <td className="py-space-md px-space-md italic text-on-surface max-w-xs">
-                      “Very patient tutor, did not make me feel bad when I asked the same question twice.”
-                    </td>
-                    <td className="py-space-md px-space-md">
-                      <span className="px-space-sm py-0.5 rounded-full bg-surface-container-high text-tertiary-container font-label-md text-label-md font-bold whitespace-nowrap inline-flex items-center gap-1">
-                        <span aria-hidden="true" className="material-symbols-outlined text-[14px]">check</span>
-                        {' '}Ms. Fernandez (Math)
-                      </span>
-                    </td>
-                  </tr>
-                  {/* Row 3 */}
-                  <tr className="hover:bg-surface-container-low/50 transition-colors">
-                    <td className="py-space-md px-space-md font-medium text-on-surface whitespace-nowrap">Nov 03, 2026</td>
-                    <td className="py-space-md px-space-md">
-                      <div className="flex items-center gap-space-xs">
-                        <span className="w-7 h-7 shrink-0 rounded-full bg-surface-container-high text-primary font-label-md text-label-md flex items-center justify-center font-bold">MR</span>
-                        <span className="font-label-md text-label-md text-on-surface">M. R. (Gr. 8 - St. Luke)</span>
-                      </div>
-                    </td>
-                    <td className="py-space-md px-space-md">
-                      <span className="px-space-sm py-0.5 rounded bg-surface-container text-primary font-label-md text-label-md font-semibold">General Science: Forces & Motion</span>
-                    </td>
-                    <td className="py-space-md px-space-md font-medium text-on-surface">1.0 hr</td>
-                    <td className="py-space-md px-space-md">
-                      <div className="flex items-center text-secondary font-semibold font-label-md text-label-md">
-                        <span>4.8</span>
-                        <span aria-hidden="true" className="material-symbols-outlined text-[16px] ml-0.5" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
-                      </div>
-                    </td>
-                    <td className="py-space-md px-space-md italic text-on-surface max-w-xs">
-                      “Helped clarify Newton's third law using practical basketball examples.”
-                    </td>
-                    <td className="py-space-md px-space-md">
-                      <span className="px-space-sm py-0.5 rounded-full bg-surface-container-high text-tertiary-container font-label-md text-label-md font-bold whitespace-nowrap inline-flex items-center gap-1">
-                        <span aria-hidden="true" className="material-symbols-outlined text-[14px]">check</span>
-                        {' '}Mr. Ocampo (Sci)
-                      </span>
-                    </td>
-                  </tr>
+                  {pastSessions.map((session) => {
+                    const maskedName = session.studentName.split(' ').map((part) => `${part[0]}.`).join(' ');
+                    return (
+                      <tr className="hover:bg-surface-container-low/50 transition-colors" key={session.id}>
+                        <td className="py-space-md px-space-md font-medium text-on-surface whitespace-nowrap">{session.dateLabel}</td>
+                        <td className="py-space-md px-space-md">
+                          <div className="flex items-center gap-space-xs">
+                            <span className="w-7 h-7 shrink-0 rounded-full bg-surface-container-high text-primary font-label-md text-label-md flex items-center justify-center font-bold">{session.initials}</span>
+                            <span className="font-label-md text-label-md text-on-surface">{maskedName}</span>
+                          </div>
+                        </td>
+                        <td className="py-space-md px-space-md">
+                          <span className="px-space-sm py-0.5 rounded bg-surface-container text-primary font-label-md text-label-md font-semibold">{session.subject}: {session.topic}</span>
+                        </td>
+                        <td className="py-space-md px-space-md font-medium text-on-surface">1 hour</td>
+                        <td className="py-space-md px-space-md">{session.rating === null ? 'Not rated' : Number(session.rating).toFixed(1)}</td>
+                        <td className="py-space-md px-space-md italic text-on-surface max-w-xs">{session.feedback || 'No feedback provided.'}</td>
+                        <td className="py-space-md px-space-md">
+                          <span className="px-space-sm py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-md text-label-md whitespace-nowrap">
+                            Verification not recorded
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                  {!isLoading && pastSessions.length === 0 && (
+                    <tr><td className="py-space-md px-space-md text-on-surface-variant" colSpan="7">No completed sessions yet.</td></tr>
+                  )}
                 </tbody>
               </table>
             </div>

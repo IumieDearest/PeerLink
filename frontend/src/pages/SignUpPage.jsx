@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import FieldError from '../components/FieldError.jsx';
 import logoIcon from '../assets/peerlink-icon.png';
+import { apiRequest } from '../lib/api.js';
 
 // Grade buttons in Step 2: [value saved, label on the button]
 const gradeOptions = [
@@ -63,6 +64,9 @@ export default function SignUpPage() {
 
   // true = the success pop-up is showing
   const [showSuccess, setShowSuccess] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [formError, setFormError] = useState('');
+  const [successMessage, setSuccessMessage] = useState('');
 
   // Update one field of the form, e.g. updateField('email', 'a@uspf.edu.ph')
   function updateField(fieldName, value) {
@@ -127,9 +131,11 @@ export default function SignUpPage() {
   }
 
   // "Continue" / "Create My USPF Account" button
-  function handleNextStep() {
+  async function handleNextStep() {
+    if (isSubmitting) return;
     const problems = checkStep(currentStep);
     setErrors(problems);
+    setFormError('');
 
     // Object.keys gives the names of the fields with problems, e.g. ['email', 'password']
     const badFields = Object.keys(problems);
@@ -142,18 +148,29 @@ export default function SignUpPage() {
     if (currentStep < 3) {
       setCurrentStep(currentStep + 1);
     } else {
-      // BACKEND TODO: send the new account to the server, e.g.
-      //   await fetch('http://localhost:5000/api/auth/register', {
-      //     method: 'POST',
-      //     headers: { 'Content-Type': 'application/json' },
-      //     body: JSON.stringify(form),
-      //   });
-      // (Supabase Auth can create the login; save grade/strand/LRN/role in a "profiles" table.)
-      // If the server finds a problem, it also says which field it is about, e.g.
-      //   { error: 'An account with this email already exists. Try logging in.', field: 'email' }
-      // Show it with setErrors({ [result.field]: result.error }), after going back to the
-      // step that has that field. (Full example: section 6 of backend/README.md)
-      setShowSuccess(true);
+      setIsSubmitting(true);
+      try {
+        const result = await apiRequest('/api/auth/register', {
+          method: 'POST',
+          auth: false,
+          body: JSON.stringify(form),
+        });
+        setSuccessMessage(result.message);
+        setShowSuccess(true);
+      } catch (error) {
+        if (error.field) {
+          const fieldSteps = {
+            fullName: 1, email: 1, password: 1, confirmPassword: 1,
+            grade: 2, strand: 2, lrn: 2, role: 3, guardianConsent: 3,
+          };
+          if (fieldSteps[error.field]) setCurrentStep(fieldSteps[error.field]);
+          setErrors({ [error.field]: error.message });
+        } else {
+          setFormError(error.message);
+        }
+      } finally {
+        setIsSubmitting(false);
+      }
     }
   }
 
@@ -596,12 +613,13 @@ export default function SignUpPage() {
                   <span className="">Back</span>
                 </button>
                 <div className="w-full sm:w-auto flex items-center gap-3">
-                  <button className="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-primary-container hover:bg-primary text-on-primary font-title-sm text-title-sm font-semibold flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-all" id="nextStepBtn" onClick={handleNextStep} type="button">
-                    <span id="nextBtnLabel">{nextButtonText[currentStep].label}</span>
+                  <button className="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-primary-container hover:bg-primary text-on-primary font-title-sm text-title-sm font-semibold flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-all disabled:opacity-60" id="nextStepBtn" onClick={handleNextStep} type="button" disabled={isSubmitting}>
+                    <span id="nextBtnLabel">{isSubmitting ? 'Creating account...' : nextButtonText[currentStep].label}</span>
                     <span className="material-symbols-outlined text-xl" id="nextBtnIcon">{nextButtonText[currentStep].icon}</span>
                   </button>
                 </div>
               </div>
+              {formError && <p className="mt-space-md rounded-xl bg-error-container p-space-sm font-body-sm text-on-error-container" role="alert">{formError}</p>}
             </div>
             {/* Login Redirection Footer */}
             <div className="mt-6 text-center">
@@ -619,39 +637,12 @@ export default function SignUpPage() {
               <div className="w-20 h-20 rounded-full bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed mb-5 shadow-sm">
                 <span className="material-symbols-outlined text-4xl" style={{ fontVariationSettings: "'FILL' 1" }}>celebration</span>
               </div>
-              <span className="px-3 py-1 rounded-full bg-surface-container text-primary font-label-md text-label-md mb-3">USPF Student Account Activated</span>
+              <span className="px-3 py-1 rounded-full bg-surface-container text-primary font-label-md text-label-md mb-3">Account created</span>
               <h3 className="font-headline-md text-headline-md text-on-surface mb-2">Welcome to PeerLink, {firstName}!</h3>
               <p className="font-body-md text-body-md text-on-surface-variant mb-6">
-                Your student profile has been created with {form.grade} status. You're ready to unlock peer learning on campus.
+                {successMessage} Log in to start using PeerLink.
               </p>
-              {/* Quick Action Cards inside modal */}
-              <div className="w-full grid grid-cols-1 gap-3 mb-6 text-left">
-                <div className="p-4 bg-surface-container-low hover:bg-surface-container rounded-xl flex items-center justify-between cursor-pointer transition-all" onClick={() => navigate('/find-tutors')}>
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-primary-container text-on-primary flex items-center justify-center">
-                      <span className="material-symbols-outlined">search</span>
-                    </div>
-                    <div>
-                      <p className="font-title-sm text-title-sm text-on-surface font-semibold">Find a Peer Mentor</p>
-                      <p className="font-label-sm text-label-sm text-on-surface-variant">Browse available study sessions for General Physics</p>
-                    </div>
-                  </div>
-                  <span className="material-symbols-outlined text-outline">chevron_right</span>
-                </div>
-                <div className="p-4 bg-surface-container-low hover:bg-surface-container rounded-xl flex items-center justify-between cursor-pointer transition-all" onClick={() => navigate('/become-a-tutor')}>
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-secondary-container text-on-secondary flex items-center justify-center">
-                      <span className="material-symbols-outlined">description</span>
-                    </div>
-                    <div>
-                      <p className="font-title-sm text-title-sm text-on-surface font-semibold">Complete Tutor Application</p>
-                      <p className="font-label-sm text-label-sm text-on-surface-variant">Submit subject proficiencies for faculty review</p>
-                    </div>
-                  </div>
-                  <span className="material-symbols-outlined text-outline">chevron_right</span>
-                </div>
-              </div>
-              <button className="w-full py-3.5 rounded-xl bg-primary-container text-on-primary font-title-sm text-title-sm font-semibold hover:bg-primary transition-all" onClick={() => navigate(form.role === 'tutor' ? '/tutor-dashboard' : '/find-tutors')} type="button">Enter PeerLink Dashboard</button>
+              <button className="w-full py-3.5 rounded-xl bg-primary-container text-on-primary font-title-sm text-title-sm font-semibold hover:bg-primary transition-all" onClick={() => navigate('/login', { replace: true })} type="button">Continue to log in</button>
             </div>
           </div>
           )}

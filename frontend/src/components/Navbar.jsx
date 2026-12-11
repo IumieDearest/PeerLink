@@ -11,7 +11,7 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import logoIcon from '../assets/peerlink-icon.png';
-import { sampleUsers } from '../data/sampleData.js';
+import { useAuth } from '../auth/AuthContext.jsx';
 import findCurrentLink from './findCurrentLink.js';
 import prepareLinks from './prepareLinks.js';
 
@@ -49,7 +49,7 @@ const roleLinks = {
   coordinator: [
     { label: 'Overview', to: '/coordinator' },
     // prepareLinks.js adds the id of the first application that needs a review
-    { label: 'Tutor Applications', to: '/coordinator/applications/' },
+    { label: 'Tutor Applications', to: '/coordinator#applications' },
     // TODO: there are no Session Log and Reports pages yet, so these open sections of the Overview page
     { label: 'Session Log', to: '/coordinator#session-log' },
     { label: 'Reports', to: '/coordinator#reports' },
@@ -69,18 +69,16 @@ const userMenuLinks = {
 };
 
 // "userKey = role" means: if no userKey is given, use the role
-export default function Navbar({ role, userKey = role }) {
+export default function Navbar({ role }) {
   // The current URL, so we know which link to highlight
   const location = useLocation();
+  const { user } = useAuth();
   // true = the menu under the user's name is open
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
-  // Pick the user, the links and the menu
-  // BACKEND TODO: use the real logged-in user from GET /api/auth/me instead of sampleUsers
-  const user = sampleUsers[userKey];
-  const links = prepareLinks(roleLinks[role], userKey);
+  const links = prepareLinks(roleLinks[role], user);
   const currentLink = findCurrentLink(links, location);
-  const menuLinks = prepareLinks(userMenuLinks[role], userKey);
+  const menuLinks = prepareLinks(userMenuLinks[role], user);
 
   // The text under the name, e.g. 'Tutee · Grade 9'. Coordinators don't have a grade.
   // replace() shortens 'Grade 11 SHS' to 'Grade 11', so it fits.
