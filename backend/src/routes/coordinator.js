@@ -5,6 +5,8 @@
 //   GET /api/coordinator/applications?status=pending   the list of tutor applications
 //   GET /api/coordinator/sessions?status=              the list of sessions
 //   GET /api/coordinator/stats                         the numbers for the cards and bars
+//   GET /api/coordinator/safety-reports?status=        the confidential safety reports
+//   PATCH /api/coordinator/safety-reports/:id          change a report's status or add a note
 //
 // To read or decide on ONE application, see routes/tutorApplications.js.
 // ---------------------------------------------------------------
@@ -12,7 +14,12 @@ import express from 'express';
 import { supabase } from '../supabaseClient.js';
 import { requireLogin, requireCoordinator } from '../middleware/auth.js';
 import {
+  SAFETY_REPORT_COLUMNS,
+  SAFETY_STATUSES,
   APPLICATION_COLUMNS,
+  cleanText,
+  formatSafetyReport,
+  isUuid,
   displayStatus,
   formatApplication,
   formatDateLabel,
@@ -193,6 +200,72 @@ router.get('/stats', async (req, res) => {
     totalSessions: sessions.length,
     sessionsByStatus: sessionsByStatus,
   });
+});
+
+// ---------------------------------------------------------------
+// GET /api/coordinator/safety-reports?status=new
+// status can be 'new', 'reviewing', 'resolved' or 'all' (the default).
+// Open reports come first, urgent ones at the very top, newest first.
+// ---------------------------------------------------------------
+router.get('/safety-reports', async (req, res) => {
+  const status = req.query.status || 'all';
+  if (status !== 'all' && !SAFETY_STATUSES.includes(status)) {
+    return res.status(400).json({ error: 'Unknown status.' });
+  }
+
+  let query = supabase.from('safety_reports').select(SAFETY_REPORT_COLUMNS).order('created_at', { ascending: false }).limit(200);
+  if (status !== 'all') {
+    query = query.eq('status', status);
+  }
+  const { data: rows, error } = await query;
+  if (error) throw error;
+
+  // Sorting: not resolved before resolved, then urgent before standard (newest stays first)
+  const rank = (row) => (row.status === 'resolved' ? 2 : 0) + (row.urgency === 'immediate' ? 0 : 1);
+  rows.sort((a, b) => rank(a) - rank(b));
+
+  res.json(rows.map(formatSafetyReport));
+});
+
+// ---------------------------------------------------------------
+// PATCH /api/coordinator/safety-reports/:id   Body: { status, note }
+// Both are optional, but send at least one.
+// ---------------------------------------------------------------
+router.patch('/safety-reports/:id', async (req, res) => {
+  if (!isUuid(req.params.id)) {
+    return res.status(404).json({ error: 'Report not found.' });
+  }
+
+  const changes = { reviewed_by: req.user.id, reviewed_at: new Date().toISOString() };
+  if (req.body.status !== undefined) {
+    if (!SAFETY_STATUSES.includes(req.body.status)) {
+      return res.status(400).json({ error: 'Unknown status.' });
+    }
+    changes.status = req.body.status;
+  }
+  if (req.body.note !== undefined) {
+    const note = cleanText(req.body.note);
+    if (note.length > 1000) {
+      return res.status(400).json({ error: 'The note is too long (up to 1000 characters).', field: 'note' });
+    }
+    changes.coordinator_note = note || null;
+  }
+  if (changes.status === undefined && changes.coordinator_note === undefined) {
+    return res.status(400).json({ error: 'Nothing to change.' });
+  }
+
+  const { data: row, error } = await supabase
+    .from('safety_reports')
+    .update(changes)
+    .eq('id', req.params.id)
+    .select(SAFETY_REPORT_COLUMNS)
+    .maybeSingle();
+  if (error) throw error;
+  if (!row) {
+    return res.status(404).json({ error: 'Report not found.' });
+  }
+
+  res.json(formatSafetyReport(row));
 });
 
 export default router;

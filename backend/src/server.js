@@ -18,6 +18,7 @@ import sessionRequestRoutes from './routes/sessionRequests.js';
 import favoriteRoutes from './routes/favorites.js';
 import tutorApplicationRoutes from './routes/tutorApplications.js';
 import coordinatorRoutes from './routes/coordinator.js';
+import safetyReportRoutes from './routes/safetyReports.js';
 
 const app = express();
 
@@ -51,6 +52,7 @@ app.use('/api/sessions', sessionRequestRoutes); // a shorter name for the same r
 app.use('/api/favorites', favoriteRoutes);
 app.use('/api/tutor-applications', tutorApplicationRoutes);
 app.use('/api/coordinator', coordinatorRoutes);
+app.use('/api/safety-reports', safetyReportRoutes);
 
 // Any other address -> 404
 app.use((req, res) => {

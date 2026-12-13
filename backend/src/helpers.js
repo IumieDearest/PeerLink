@@ -434,3 +434,45 @@ export function displayStatus(row) {
   if (row.status === 'declined') return 'declined';
   return 'pending'; // pending or rescheduled: someone still needs to answer
 }
+
+// ===== 9. Safety reports =====
+// The choices on the Safety & Reporting form. Keep this list the same as `categories`
+// in frontend/src/pages/SafetyReportingPage.jsx.
+export const SAFETY_CATEGORIES = [
+  'Harassment or bullying',
+  'Asking for money, gifts or favors',
+  'Doing graded work for a student',
+  'Meeting outside the campus',
+  'Sharing private information',
+  'Other concern',
+];
+export const SAFETY_URGENCIES = ['standard', 'immediate'];
+export const SAFETY_STATUSES = ['new', 'reviewing', 'resolved'];
+
+// The columns to load for a report, plus the reporter's details (arrives as `reporter`)
+export const SAFETY_REPORT_COLUMNS = '*, reporter:profiles!safety_reports_reporter_id_fkey(full_name, grade, strand)';
+
+// Turns a safety_reports row into what the coordinator's page needs.
+// Only coordinators ever receive this, so the reporter's name is included
+// (a "confidential" report hides the name from peers and tutors, not from the coordinator).
+export function formatSafetyReport(row) {
+  const reporter = row.reporter;
+  return {
+    id: row.id,
+    reference: 'SR-' + row.id.slice(0, 8).toUpperCase(),
+    category: row.category,
+    involvedName: row.involved_name || '',
+    sessionReference: row.session_reference,
+    urgency: row.urgency,
+    description: row.description,
+    confidential: row.is_confidential,
+    status: row.status,
+    coordinatorNote: row.coordinator_note || '',
+    reporterName: reporter ? reporter.full_name : 'Former user',
+    reporterGrade: reporter && reporter.grade ? gradeLabel(reporter.grade) : '',
+    receivedAgo: timeAgo(row.created_at),
+    daysAgo: daysAgo(row.created_at),
+    createdAt: row.created_at,
+    reviewedAt: row.reviewed_at,
+  };
+}

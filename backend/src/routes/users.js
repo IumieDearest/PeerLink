@@ -19,9 +19,15 @@ import { GRADES, PASSWORD_RULE, cleanText, isStrongPassword, formatUser } from '
 
 const router = express.Router();
 
+// The longest name and section we accept. Without a limit, someone could save a huge text.
+// The Profile page's text boxes use the same numbers (MAX_NAME_LENGTH, MAX_STRAND_LENGTH).
+const MAX_NAME_LENGTH = 100;
+const MAX_STRAND_LENGTH = 50;
+
 // ---------------------------------------------------------------
 // GET /api/users/me
-// Returns the same fields as sampleUsers in frontend/src/data/sampleData.js
+// Returns the logged-in user's own profile: id, fullName, firstName, initials, email, role,
+// grade, gradeLabel, strand, photo and tutorStatus. The LRN is never included (RA 10173).
 // (GET /api/auth/me gives the same answer)
 // ---------------------------------------------------------------
 router.get('/me', requireLogin, async (req, res) => {
@@ -41,6 +47,9 @@ router.put('/me', requireLogin, async (req, res) => {
   if (fullName === '') {
     return res.status(400).json({ error: 'Please enter your full name.', field: 'fullName' });
   }
+  if (fullName.length > MAX_NAME_LENGTH) {
+    return res.status(400).json({ error: `Your name can have at most ${MAX_NAME_LENGTH} characters.`, field: 'fullName' });
+  }
   const changes = { full_name: fullName };
 
   // Only students have a grade and section
@@ -50,6 +59,9 @@ router.put('/me', requireLogin, async (req, res) => {
     }
     if (strand === '') {
       return res.status(400).json({ error: 'Please enter your section or strand.', field: 'strand' });
+    }
+    if (strand.length > MAX_STRAND_LENGTH) {
+      return res.status(400).json({ error: `Your section or strand can have at most ${MAX_STRAND_LENGTH} characters.`, field: 'strand' });
     }
     changes.grade = grade;
     changes.strand = strand;
