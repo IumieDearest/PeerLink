@@ -19,6 +19,7 @@ import favoriteRoutes from './routes/favorites.js';
 import tutorApplicationRoutes from './routes/tutorApplications.js';
 import coordinatorRoutes from './routes/coordinator.js';
 import safetyReportRoutes from './routes/safetyReports.js';
+import notificationRoutes from './routes/notifications.js';
 
 const app = express();
 
@@ -53,6 +54,7 @@ app.use('/api/favorites', favoriteRoutes);
 app.use('/api/tutor-applications', tutorApplicationRoutes);
 app.use('/api/coordinator', coordinatorRoutes);
 app.use('/api/safety-reports', safetyReportRoutes);
+app.use('/api/notifications', notificationRoutes);
 
 // Any other address -> 404
 app.use((req, res) => {
