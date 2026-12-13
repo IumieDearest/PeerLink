@@ -2,11 +2,11 @@
 // Route: /my-sessions
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import Navbar from '../components/Navbar.jsx';
-import BottomNav from '../components/BottomNav.jsx';
-import Footer from '../components/Footer.jsx';
-import Toast from '../components/Toast.jsx';
-import { apiRequest } from '../lib/api.js';
+import Navbar from '../../components/Navbar.jsx';
+import BottomNav from '../../components/BottomNav.jsx';
+import Footer from '../../components/Footer.jsx';
+import Toast from '../../components/Toast.jsx';
+import { apiRequest } from '../../lib/api.js';
 
 // The 3 tabs. The "empty" texts show when a tab has no sessions.
 const tabs = [

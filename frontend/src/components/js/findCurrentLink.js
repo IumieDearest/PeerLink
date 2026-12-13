@@ -19,7 +19,7 @@ const parentLinks = [
   { pageStart: '/tutors/', linkStart: '/find-tutors' }, // a tutor's profile
   { pageStart: '/sessions/', linkStart: '/my-sessions' }, // rating a session
   { pageStart: '/become-a-tutor/', linkStart: '/become-a-tutor' }, // the application form
-  { pageStart: '/coordinator/applications/', linkStart: '/coordinator/applications/' }, // any application
+  { pageStart: '/coordinator/applications/', linkStart: '/coordinator/applications' }, // reviewing one application
 ];
 
 export default function findCurrentLink(links, location) {

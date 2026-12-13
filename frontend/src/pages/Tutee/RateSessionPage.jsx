@@ -2,12 +2,12 @@
 // Route: /sessions/:sessionId/rate
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import Navbar from '../components/Navbar.jsx';
-import BottomNav from '../components/BottomNav.jsx';
-import FieldError from '../components/FieldError.jsx';
-import Footer from '../components/Footer.jsx';
-import { feedbackTags } from '../data/sampleData.js';
-import { apiRequest } from '../lib/api.js';
+import Navbar from '../../components/Navbar.jsx';
+import BottomNav from '../../components/BottomNav.jsx';
+import FieldError from '../../components/FieldError.jsx';
+import Footer from '../../components/Footer.jsx';
+import { feedbackTags } from '../../data/sampleData.js';
+import { apiRequest } from '../../lib/api.js';
 
 export default function RateSessionPage() {
   const navigate = useNavigate();

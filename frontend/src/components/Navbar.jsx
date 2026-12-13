@@ -9,11 +9,11 @@
 //
 // Example: <Navbar role="tutee" />
 import { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import logoIcon from '../assets/peerlink-icon.png';
 import { useAuth } from '../auth/AuthContext.jsx';
-import findCurrentLink from './findCurrentLink.js';
-import prepareLinks from './prepareLinks.js';
+import findCurrentLink from './js/findCurrentLink.js';
+import prepareLinks from './js/prepareLinks.js';
 
 // How each role is written under the user's name
 const roleNames = {
@@ -30,9 +30,8 @@ const homePages = {
 };
 
 // The links in the middle of the bar.
-// Links with a # open a page and scroll to one section of it.
-// For example, '/coordinator#session-log' scrolls to the element with id="session-log"
-// (ScrollToTop.jsx does the scrolling).
+// A link can also have a # (e.g. '/page#section'): it opens the page and scrolls to the
+// element with that id (ScrollToTop.jsx does the scrolling).
 const roleLinks = {
   tutee: [
     { label: 'Find Tutors', to: '/find-tutors' },
@@ -41,18 +40,14 @@ const roleLinks = {
   ],
   tutor: [
     { label: 'Requests', to: '/tutor-dashboard' },
-    // TODO: there is no My Schedule page yet, so this opens the availability grid on the dashboard
-    { label: 'My Schedule', to: '/tutor-dashboard#availability-section' },
-    // TODO: there is no Service Hours page yet, so this opens the hours card on the dashboard
-    { label: 'Service Hours', to: '/tutor-dashboard#service-hours' },
+    { label: 'My Schedule', to: '/tutor/schedule' },
+    { label: 'Service Hours', to: '/tutor/service-hours' },
   ],
   coordinator: [
     { label: 'Overview', to: '/coordinator' },
-    // prepareLinks.js adds the id of the first application that needs a review
-    { label: 'Tutor Applications', to: '/coordinator#applications' },
-    // TODO: there are no Session Log and Reports pages yet, so these open sections of the Overview page
-    { label: 'Session Log', to: '/coordinator#session-log' },
-    { label: 'Reports', to: '/coordinator#reports' },
+    { label: 'Tutor Applications', to: '/coordinator/applications' },
+    { label: 'Session Log', to: '/coordinator/session-log' },
+    { label: 'Reports', to: '/coordinator/reports' },
   ],
 };
 
@@ -63,16 +58,26 @@ const userMenuLinks = {
   tutee: [
     { label: 'Profile & Settings', icon: 'person', to: '/profile' },
     { label: 'Become a Tutor', icon: 'volunteer_activism', to: '/become-a-tutor' },
+    { label: 'Safety & Reporting', icon: 'shield', to: '/safety' },
   ],
-  tutor: [{ label: 'Profile & Settings', icon: 'person', to: '/profile' }],
-  coordinator: [{ label: 'Profile & Settings', icon: 'person', to: '/profile' }],
+  tutor: [
+    { label: 'Profile & Settings', icon: 'person', to: '/profile' },
+    { label: 'Tutor Guidelines', icon: 'menu_book', to: '/guidelines' },
+    { label: 'Safety & Reporting', icon: 'shield', to: '/safety' },
+  ],
+  coordinator: [
+    { label: 'Profile & Settings', icon: 'person', to: '/profile' },
+    { label: 'Tutor Guidelines', icon: 'menu_book', to: '/guidelines' },
+    { label: 'Safety & Reporting', icon: 'shield', to: '/safety' },
+  ],
 };
 
 // "userKey = role" means: if no userKey is given, use the role
 export default function Navbar({ role }) {
   // The current URL, so we know which link to highlight
   const location = useLocation();
-  const { user } = useAuth();
+  const navigate = useNavigate();
+  const { user, signOut } = useAuth();
   // true = the menu under the user's name is open
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
@@ -106,6 +111,12 @@ export default function Navbar({ role }) {
       setIsMenuOpen(false);
       document.getElementById('user-menu-button').focus();
     }
+  }
+
+  function handleSignOut() {
+    setIsMenuOpen(false);
+    signOut();
+    navigate('/login', { replace: true });
   }
 
   return (
@@ -203,6 +214,15 @@ export default function Navbar({ role }) {
                       {link.label}
                     </Link>
                   ))}
+                  <div className="my-space-xs border-t border-outline-variant"></div>
+                  <button
+                    className="w-full min-h-[44px] px-space-sm flex items-center gap-space-sm rounded-lg font-label-lg text-label-lg text-on-surface hover:bg-surface-container-low transition-colors"
+                    type="button"
+                    onClick={handleSignOut}
+                  >
+                    <span aria-hidden="true" className="material-symbols-outlined text-[20px] text-primary">logout</span>
+                    Log out
+                  </button>
                 </div>
               </>
             )}

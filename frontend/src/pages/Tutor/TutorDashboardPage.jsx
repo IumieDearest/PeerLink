@@ -4,12 +4,12 @@
 // Route: /tutor-dashboard
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import Navbar from '../components/Navbar.jsx';
-import BottomNav from '../components/BottomNav.jsx';
-import Toast from '../components/Toast.jsx';
-import logoIcon from '../assets/peerlink-icon.png';
-import { useAuth } from '../auth/AuthContext.jsx';
-import { apiRequest } from '../lib/api.js';
+import Navbar from '../../components/Navbar.jsx';
+import BottomNav from '../../components/BottomNav.jsx';
+import Toast from '../../components/Toast.jsx';
+import logoIcon from '../../assets/peerlink-icon.png';
+import { useAuth } from '../../auth/AuthContext.jsx';
+import { apiRequest } from '../../lib/api.js';
 
 export default function TutorDashboardPage() {
   const { user } = useAuth();
@@ -449,10 +449,9 @@ export default function TutorDashboardPage() {
                   ))}
                   {!isLoading && upcomingSessions.length === 0 && <li className="font-body-sm text-on-surface-variant">No accepted sessions coming up.</li>}
                 </ul>
-                {/* TODO: there is no My Schedule page yet, so this scrolls to the availability grid below */}
                 <Link
                   className="mt-auto min-h-[44px] flex items-center gap-space-xs text-primary hover:underline font-label-lg text-label-lg"
-                  to="/tutor-dashboard#availability-section"
+                  to="/tutor/schedule"
                 >
                   See full schedule
                   <span aria-hidden="true" className="material-symbols-outlined text-[18px]">arrow_forward</span>

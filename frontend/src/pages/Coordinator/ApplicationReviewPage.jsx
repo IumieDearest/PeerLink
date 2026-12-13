@@ -2,13 +2,13 @@
 // Route: /coordinator/applications/:applicationId
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import Navbar from '../components/Navbar.jsx';
-import BottomNav from '../components/BottomNav.jsx';
-import FieldError from '../components/FieldError.jsx';
-import Footer from '../components/Footer.jsx';
-import Toast from '../components/Toast.jsx';
-import daysAgoText from '../components/daysAgoText.js';
-import { apiRequest } from '../lib/api.js';
+import Navbar from '../../components/Navbar.jsx';
+import BottomNav from '../../components/BottomNav.jsx';
+import FieldError from '../../components/FieldError.jsx';
+import Footer from '../../components/Footer.jsx';
+import Toast from '../../components/Toast.jsx';
+import daysAgoText from '../../components/js/daysAgoText.js';
+import { apiRequest } from '../../lib/api.js';
 
 // The text and colors of the status tag
 const statusTags = {

@@ -1,9 +1,9 @@
 // BecomeTutorPage - info page that explains how to apply as a peer tutor.
 // Route: /become-a-tutor
 import { Link } from 'react-router-dom';
-import Navbar from '../components/Navbar.jsx';
-import BottomNav from '../components/BottomNav.jsx';
-import logoIcon from '../assets/peerlink-icon.png';
+import Navbar from '../../components/Navbar.jsx';
+import BottomNav from '../../components/BottomNav.jsx';
+import logoIcon from '../../assets/peerlink-icon.png';
 
 export default function BecomeTutorPage() {
   return (
@@ -468,10 +468,10 @@ export default function BecomeTutorPage() {
                       <span className="material-symbols-outlined text-[22px]">how_to_reg</span>
                       <span className="font-bold">Apply Now as a Peer Tutor</span>
                     </Link>
-                    <a className="inline-flex items-center justify-center gap-space-sm px-space-lg py-3.5 rounded-xl bg-on-primary/10 hover:bg-on-primary/20 text-on-primary font-label-lg text-label-lg transition-colors min-h-[48px]" href="#">
+                    <Link className="inline-flex items-center justify-center gap-space-sm px-space-lg py-3.5 rounded-xl bg-on-primary/10 hover:bg-on-primary/20 text-on-primary font-label-lg text-label-lg transition-colors min-h-[48px]" to="/guidelines">
                       <span className="material-symbols-outlined text-[20px]">description</span>
                       <span>View Tutor Guidelines & DepEd Policy</span>
-                    </a>
+                    </Link>
                   </div>
                   <div className="mt-space-xl pt-space-md flex flex-wrap items-center gap-space-lg text-on-primary-container text-label-sm font-label-sm">
                     <span className="flex items-center gap-1">

@@ -572,7 +572,7 @@ export default function HomePage() {
                       <span className="material-symbols-outlined text-[18px]">verified</span>
                       <span className="">USPF Data Protection Officer (DPO) Regulated System</span>
                     </div>
-                    <Link className="text-on-primary underline underline-offset-4 hover:text-secondary-fixed transition-colors font-semibold" to="/#safety">Read comprehensive safety guidelines →</Link>
+                    <Link className="text-on-primary underline underline-offset-4 hover:text-secondary-fixed transition-colors font-semibold" to="/safety">Read comprehensive safety guidelines →</Link>
                   </div>
                 </div>
               </div>
@@ -682,7 +682,8 @@ export default function HomePage() {
                 <Link className="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" data-path="about-peerlink" to="/#about">About PeerLink</Link>
                 <Link className="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" data-path="how-it-works" to="/#how-it-works">How It Works</Link>
                 <Link className="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" to="/#faq">Frequently Asked Questions</Link>
-                <Link className="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" to="/#safety">Safety Guidelines</Link>
+                <Link className="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" to="/safety">Safety &amp; Reporting</Link>
+                <Link className="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" to="/guidelines">Tutor Code of Conduct</Link>
               </div>
             </div>
             <div className="flex flex-col gap-space-sm">

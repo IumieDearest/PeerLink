@@ -3,14 +3,14 @@
 // Route: /coordinator
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import Navbar from '../components/Navbar.jsx';
-import BottomNav from '../components/BottomNav.jsx';
-import Footer from '../components/Footer.jsx';
-import daysAgoText from '../components/daysAgoText.js';
-import { useAuth } from '../auth/AuthContext.jsx';
-import { apiRequest } from '../lib/api.js';
+import Navbar from '../../components/Navbar.jsx';
+import BottomNav from '../../components/BottomNav.jsx';
+import Footer from '../../components/Footer.jsx';
+import daysAgoText from '../../components/js/daysAgoText.js';
+import { useAuth } from '../../auth/AuthContext.jsx';
+import { apiRequest } from '../../lib/api.js';
 
-// How many sessions the table shows before "View full session log" is clicked
+// How many sessions the table shows (the Session Log page has the full list)
 const SHORT_LOG_LENGTH = 4;
 
 // The text and colors of each session status
@@ -33,8 +33,6 @@ export default function CoordinatorPage() {
   const [programStats, setProgramStats] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
-  // true = the table shows all the sessions, not only the first few
-  const [showAllSessions, setShowAllSessions] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -68,7 +66,7 @@ export default function CoordinatorPage() {
   const pendingCount = programStats?.pendingApplications ?? pendingApplications.length;
 
   // The sessions in the table. slice(0, 4) takes only the first 4.
-  const visibleSessions = showAllSessions ? recentSessions : recentSessions.slice(0, SHORT_LOG_LENGTH);
+  const visibleSessions = recentSessions.slice(0, SHORT_LOG_LENGTH);
 
   // What to show in the "Needs attention" card:
   // the newest cancelled session (undefined if there is none) ...
@@ -123,15 +121,14 @@ export default function CoordinatorPage() {
                 {pendingCount === 1 ? 'tutor application is' : 'tutor applications are'} waiting for your review.
               </p>
             </div>
-            {/* BACKEND TODO: make and download the report (needs a new endpoint).
-                This button does nothing yet. */}
-            <button
+            {/* Opens the Reports page, where the data can be downloaded */}
+            <Link
               className="min-h-[48px] shrink-0 px-space-lg rounded-xl bg-primary text-on-primary hover:bg-primary-container font-label-lg text-label-lg font-bold flex items-center justify-center gap-space-sm transition-colors"
-              type="button"
+              to="/coordinator/reports"
             >
               <span aria-hidden="true" className="material-symbols-outlined text-[20px]">download</span>
               Download report
-            </button>
+            </Link>
           </div>
 
           {/* ===== 2. Number cards: 1, 2 or 4 in a row, depending on the screen size ===== */}
@@ -207,6 +204,10 @@ export default function CoordinatorPage() {
                 {!isLoading && pendingCount === 0 && (
                   <p className="font-body-md text-body-md text-on-surface-variant">All done! There are no applications to review right now.</p>
                 )}
+
+                <Link className="min-h-[44px] self-start flex items-center text-primary hover:underline font-label-lg text-label-lg" to="/coordinator/applications">
+                  View all applications
+                </Link>
               </section>
 
               {/* Recent sessions */}
@@ -242,18 +243,10 @@ export default function CoordinatorPage() {
                   </table>
                 </div>
 
-                {/* TODO: there is no Session Log page yet, so this shows all the sessions here instead.
-                    It is a button (not a link) because it doesn't open another page. */}
-                {recentSessions.length > SHORT_LOG_LENGTH && (
-                  <button
-                    aria-expanded={showAllSessions}
-                    className="min-h-[44px] self-start text-primary hover:underline font-label-lg text-label-lg"
-                    type="button"
-                    onClick={() => setShowAllSessions(!showAllSessions)}
-                  >
-                    {showAllSessions ? 'Show fewer sessions' : 'View full session log'}
-                  </button>
-                )}
+                {/* Shows the short list above. The full list has its own page. */}
+                <Link className="min-h-[44px] self-start flex items-center text-primary hover:underline font-label-lg text-label-lg" to="/coordinator/session-log">
+                  View full session log
+                </Link>
               </section>
             </div>
 
@@ -321,15 +314,13 @@ export default function CoordinatorPage() {
                 Reports can include student grades and feedback. Only share them with authorized USPF Basic Education coordinators and department chairs.
               </p>
             </div>
-            {/* BACKEND TODO: make and download the Excel file (needs a new endpoint).
-                This button does nothing yet. */}
-            <button
+            <Link
               className="min-h-[48px] shrink-0 px-space-lg rounded-xl bg-surface-container-highest text-primary hover:bg-surface-container-high font-label-lg text-label-lg flex items-center justify-center gap-space-sm transition-colors"
-              type="button"
+              to="/coordinator/reports"
             >
               <span aria-hidden="true" className="material-symbols-outlined text-[20px]">table_chart</span>
-              Export Excel
-            </button>
+              Open reports
+            </Link>
           </section>
         </div>
       </main>

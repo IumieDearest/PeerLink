@@ -28,11 +28,14 @@ export default function ProtectedRoute({ children, roles, requireApprovedTutor =
     return <Navigate to="/login" replace state={{ from: location.pathname }} />;
   }
 
+  // Wrong role: show the 403 "Access restricted" page (and remember where they tried to go)
   if (roles && !roles.includes(user.role)) {
-    return <Navigate to="/" replace />;
+    const required = roles.includes('coordinator') ? 'coordinator' : 'tutor';
+    return <Navigate to="/access-denied" replace state={{ from: location.pathname, required }} />;
   }
+  // A tutor page for someone whose tutor application is not approved yet
   if (requireApprovedTutor && user.tutorStatus !== 'approved') {
-    return <Navigate to="/find-tutors" replace />;
+    return <Navigate to="/access-denied" replace state={{ from: location.pathname, required: 'tutor' }} />;
   }
 
   return children;

@@ -2,12 +2,12 @@
 // Route: /tutors/:tutorId
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import Navbar from '../components/Navbar.jsx';
-import BottomNav from '../components/BottomNav.jsx';
-import Toast from '../components/Toast.jsx';
-import logoIcon from '../assets/peerlink-icon.png';
-import { useAuth } from '../auth/AuthContext.jsx';
-import { apiRequest } from '../lib/api.js';
+import Navbar from '../../components/Navbar.jsx';
+import BottomNav from '../../components/BottomNav.jsx';
+import Toast from '../../components/Toast.jsx';
+import logoIcon from '../../assets/peerlink-icon.png';
+import { useAuth } from '../../auth/AuthContext.jsx';
+import { apiRequest } from '../../lib/api.js';
 
 // Choices for the request form. `value` is what gets saved, `label` is what the student sees.
 const venueOptions = [

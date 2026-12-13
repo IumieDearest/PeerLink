@@ -1,5 +1,6 @@
 // Footer - the school information at the bottom of the newer logged-in pages.
 // Example: <Footer />
+import { Link } from 'react-router-dom';
 import logoIcon from '../assets/peerlink-icon.png';
 
 export default function Footer() {
@@ -17,6 +18,8 @@ export default function Footer() {
         </div>
         <div className="flex flex-wrap items-center justify-center gap-space-md font-label-md text-label-md text-on-surface-variant">
           <span className="bg-surface-container px-space-md py-space-xs rounded-full text-on-surface">Republic Act 10173 Verified</span>
+          <Link className="hover:text-primary hover:underline" to="/safety">Safety &amp; Reporting</Link>
+          <Link className="hover:text-primary hover:underline" to="/guidelines">Tutor Guidelines</Link>
           <span>Cebu City Campus</span>
           <span>Peer-to-Peer Academic Assistance</span>
         </div>

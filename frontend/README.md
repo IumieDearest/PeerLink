@@ -37,15 +37,15 @@ A dash (–) means the page is new and was not part of the Stitch prototype.
 | `/` | `src/pages/HomePage.jsx` | PeerLink Home / About | FAQ accordion, links to sections |
 | `/login` | `src/pages/LoginPage.jsx` | PeerLink Log In | API login, token persistence, `/api/auth/me`, and role-based routing |
 | `/signup` | `src/pages/SignUpPage.jsx` | PeerLink Sign Up | API registration and server field errors |
-| `/become-a-tutor` | `src/pages/BecomeTutorPage.jsx` | PeerLink Become a Tutor | Info page. Its apply buttons open the application form |
-| `/become-a-tutor/apply` | `src/pages/TutorApplicationPage.jsx` | – | Authenticated 3-step form submits applications for coordinator review |
-| `/find-tutors` | `src/pages/FindTutorsPage.jsx` | Tutee Home / Find Tutors | Live `/api/tutors` search, filters, sorting, and next session |
-| `/tutors/:tutorId` | `src/pages/TutorProfilePage.jsx` | Tutor Profile / Request Session | Live tutor details and availability, favorites, and session-request submission |
-| `/my-sessions` | `src/pages/MySessionsPage.jsx` | – | Live sessions and requests, cancel, accept a proposed time, and rate |
-| `/sessions/:sessionId/rate` | `src/pages/RateSessionPage.jsx` | – | Saves ratings, tags, and comments through the API |
-| `/tutor-dashboard` | `src/pages/TutorDashboardPage.jsx` | Tutor Dashboard / Requests | Live requests, stats and availability; accept, reschedule, decline, and undo |
-| `/coordinator` | `src/pages/CoordinatorPage.jsx` | Coordinator Portal / Tutor Approvals | Live program stats, applications, and recent sessions |
-| `/coordinator/applications/:applicationId` | `src/pages/ApplicationReviewPage.jsx` | – | Loads application details and submits approve, request-info, decline, or undo decisions |
+| `/become-a-tutor` | `src/pages/Tutee/BecomeTutorPage.jsx` | PeerLink Become a Tutor | Info page. Its apply buttons open the application form |
+| `/become-a-tutor/apply` | `src/pages/Tutee/TutorApplicationPage.jsx` | – | Authenticated 3-step form submits applications for coordinator review |
+| `/find-tutors` | `src/pages/Tutee/FindTutorsPage.jsx` | Tutee Home / Find Tutors | Live `/api/tutors` search, filters, sorting, and next session |
+| `/tutors/:tutorId` | `src/pages/Tutee/TutorProfilePage.jsx` | Tutor Profile / Request Session | Live tutor details and availability, favorites, and session-request submission |
+| `/my-sessions` | `src/pages/Tutee/MySessionsPage.jsx` | – | Live sessions and requests, cancel, accept a proposed time, and rate |
+| `/sessions/:sessionId/rate` | `src/pages/Tutee/RateSessionPage.jsx` | – | Saves ratings, tags, and comments through the API |
+| `/tutor-dashboard` | `src/pages/Tutor/TutorDashboardPage.jsx` | Tutor Dashboard / Requests | Live requests, stats and availability; accept, reschedule, decline, and undo |
+| `/coordinator` | `src/pages/Coordinator/CoordinatorPage.jsx` | Coordinator Portal / Tutor Approvals | Live program stats, applications, and recent sessions |
+| `/coordinator/applications/:applicationId` | `src/pages/Coordinator/ApplicationReviewPage.jsx` | – | Loads application details and submits approve, request-info, decline, or undo decisions |
 | `/profile` | `src/pages/ProfilePage.jsx` | – | Edit your info, change password, switch between Tutee and Tutor mode (Carlo only) |
 | any other URL | `src/pages/NotFoundPage.jsx` | – | "We can't find that page" message |
 

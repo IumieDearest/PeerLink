@@ -10,12 +10,11 @@
 // This bar covers the bottom 64px (h-16) of the screen. Every page that uses it
 // needs "pb-16 md:pb-0" on its outer <div>, so the bar never hides the end of the page.
 import { Link, useLocation } from 'react-router-dom';
-import findCurrentLink from './findCurrentLink.js';
-import prepareLinks from './prepareLinks.js';
+import findCurrentLink from './js/findCurrentLink.js';
+import prepareLinks from './js/prepareLinks.js';
 import { useAuth } from '../auth/AuthContext.jsx';
 
 // The tabs for each role. `icon` is a Material Symbols icon name.
-// Links with a # open a page and scroll to one section of it (see Navbar.jsx).
 const roleTabs = {
   tutee: [
     { label: 'Find Tutors', icon: 'search', to: '/find-tutors' },
@@ -27,18 +26,17 @@ const roleTabs = {
   ],
   tutor: [
     { label: 'Requests', icon: 'inbox', to: '/tutor-dashboard' },
-    // TODO: there is no My Schedule page yet, so this opens the availability grid on the dashboard
-    { label: 'My Schedule', icon: 'calendar_month', to: '/tutor-dashboard#availability-section' },
+    { label: 'Schedule', icon: 'calendar_month', to: '/tutor/schedule' },
+    { label: 'Hours', icon: 'schedule', to: '/tutor/service-hours' },
     { label: 'Profile', icon: 'person', to: '/profile' },
   ],
   // Same four links as the coordinator's Navbar ("Applications" is shorter, so it fits).
   // Coordinators open their profile by tapping their name at the top.
   coordinator: [
     { label: 'Overview', icon: 'dashboard', to: '/coordinator' },
-    { label: 'Applications', icon: 'how_to_reg', to: '/coordinator#applications' },
-    // TODO: there are no Session Log and Reports pages yet, so these open sections of the Overview page
-    { label: 'Session Log', icon: 'list_alt', to: '/coordinator#session-log' },
-    { label: 'Reports', icon: 'bar_chart', to: '/coordinator#reports' },
+    { label: 'Applications', icon: 'how_to_reg', to: '/coordinator/applications' },
+    { label: 'Session Log', icon: 'list_alt', to: '/coordinator/session-log' },
+    { label: 'Reports', icon: 'bar_chart', to: '/coordinator/reports' },
   ],
 };
 

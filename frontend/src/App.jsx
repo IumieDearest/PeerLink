@@ -7,16 +7,24 @@ import ProtectedRoute from './components/ProtectedRoute.jsx';
 import HomePage from './pages/HomePage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import SignUpPage from './pages/SignUpPage.jsx';
-import BecomeTutorPage from './pages/BecomeTutorPage.jsx';
-import TutorApplicationPage from './pages/TutorApplicationPage.jsx';
-import FindTutorsPage from './pages/FindTutorsPage.jsx';
-import TutorProfilePage from './pages/TutorProfilePage.jsx';
-import MySessionsPage from './pages/MySessionsPage.jsx';
-import RateSessionPage from './pages/RateSessionPage.jsx';
-import TutorDashboardPage from './pages/TutorDashboardPage.jsx';
-import CoordinatorPage from './pages/CoordinatorPage.jsx';
-import ApplicationReviewPage from './pages/ApplicationReviewPage.jsx';
+import BecomeTutorPage from './pages/Tutee/BecomeTutorPage.jsx';
+import TutorApplicationPage from './pages/Tutee/TutorApplicationPage.jsx';
+import FindTutorsPage from './pages/Tutee/FindTutorsPage.jsx';
+import TutorProfilePage from './pages/Tutee/TutorProfilePage.jsx';
+import MySessionsPage from './pages/Tutee/MySessionsPage.jsx';
+import RateSessionPage from './pages/Tutee/RateSessionPage.jsx';
+import TutorDashboardPage from './pages/Tutor/TutorDashboardPage.jsx';
+import CoordinatorPage from './pages/Coordinator/CoordinatorPage.jsx';
+import ApplicationReviewPage from './pages/Coordinator/ApplicationReviewPage.jsx';
 import ProfilePage from './pages/ProfilePage.jsx';
+import TutorSchedulePage from './pages/Tutor/TutorSchedulePage.jsx';
+import ServiceHoursPage from './pages/Tutor/ServiceHoursPage.jsx';
+import CoordinatorApplicationsPage from './pages/Coordinator/CoordinatorApplicationsPage.jsx';
+import SessionLogPage from './pages/Coordinator/SessionLogPage.jsx';
+import ReportsPage from './pages/Coordinator/ReportsPage.jsx';
+import SafetyReportingPage from './pages/SafetyReportingPage.jsx';
+import TutorGuidelinesPage from './pages/Tutor/TutorGuidelinesPage.jsx';
+import AccessRestrictedPage from './pages/AccessRestrictedPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 
 export default function App() {
@@ -31,6 +39,9 @@ export default function App() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignUpPage />} />
         <Route path="/become-a-tutor" element={<BecomeTutorPage />} />
+        <Route path="/safety" element={<SafetyReportingPage />} />
+        <Route path="/guidelines" element={<TutorGuidelinesPage />} />
+        <Route path="/access-denied" element={<AccessRestrictedPage />} />
 
         {/* Tutee pages */}
         <Route path="/find-tutors" element={<ProtectedRoute><FindTutorsPage /></ProtectedRoute>} />
@@ -39,11 +50,16 @@ export default function App() {
         <Route path="/sessions/:sessionId/rate" element={<ProtectedRoute><RateSessionPage /></ProtectedRoute>} />
         <Route path="/become-a-tutor/apply" element={<ProtectedRoute><TutorApplicationPage /></ProtectedRoute>} />
 
-        {/* Tutor page */}
+        {/* Tutor pages (approved tutors only) */}
         <Route path="/tutor-dashboard" element={<ProtectedRoute roles={['tutor', 'both']} requireApprovedTutor><TutorDashboardPage /></ProtectedRoute>} />
+        <Route path="/tutor/schedule" element={<ProtectedRoute roles={['tutor', 'both']} requireApprovedTutor><TutorSchedulePage /></ProtectedRoute>} />
+        <Route path="/tutor/service-hours" element={<ProtectedRoute roles={['tutor', 'both']} requireApprovedTutor><ServiceHoursPage /></ProtectedRoute>} />
 
         {/* Faculty coordinator pages */}
         <Route path="/coordinator" element={<ProtectedRoute roles={['coordinator']}><CoordinatorPage /></ProtectedRoute>} />
+        <Route path="/coordinator/applications" element={<ProtectedRoute roles={['coordinator']}><CoordinatorApplicationsPage /></ProtectedRoute>} />
+        <Route path="/coordinator/session-log" element={<ProtectedRoute roles={['coordinator']}><SessionLogPage /></ProtectedRoute>} />
+        <Route path="/coordinator/reports" element={<ProtectedRoute roles={['coordinator']}><ReportsPage /></ProtectedRoute>} />
         <Route path="/coordinator/applications/:applicationId" element={<ProtectedRoute roles={['coordinator']}><ApplicationReviewPage /></ProtectedRoute>} />
 
         {/* Profile and settings (every role) */}

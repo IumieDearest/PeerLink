@@ -2,13 +2,13 @@
 // Route: /become-a-tutor/apply
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import Navbar from '../components/Navbar.jsx';
-import BottomNav from '../components/BottomNav.jsx';
-import FieldError from '../components/FieldError.jsx';
-import Footer from '../components/Footer.jsx';
-import { gradeFilters, placeChoices, subjectChoices, timeChoices, weekDays } from '../data/sampleData.js';
-import { useAuth } from '../auth/AuthContext.jsx';
-import { apiRequest } from '../lib/api.js';
+import Navbar from '../../components/Navbar.jsx';
+import BottomNav from '../../components/BottomNav.jsx';
+import FieldError from '../../components/FieldError.jsx';
+import Footer from '../../components/Footer.jsx';
+import { gradeFilters, placeChoices, subjectChoices, timeChoices, weekDays } from '../../data/sampleData.js';
+import { useAuth } from '../../auth/AuthContext.jsx';
+import { apiRequest } from '../../lib/api.js';
 
 // The name of each step
 const stepTitles = ['Subjects and grades', 'Available times', 'About you'];
