@@ -2,18 +2,19 @@
 // Route: /tutor/service-hours
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import Navbar from '../../components/Navbar.jsx';
-import BottomNav from '../../components/BottomNav.jsx';
-import Footer from '../../components/Footer.jsx';
-import downloadCsv from '../../components/js/csv.js';
-import { useAuth } from '../../auth/AuthContext.jsx';
-import { apiRequest } from '../../lib/api.js';
+import Navbar from '../components/Navbar.jsx';
+import BottomNav from '../components/BottomNav.jsx';
+import Footer from '../components/Footer.jsx';
+import downloadCsv from '../components/js/csv.js';
+import { useAuth } from '../auth/AuthContext.jsx';
+import { apiRequest } from '../lib/api.js';
 
 const cardClass = 'bg-surface-container-lowest rounded-2xl border border-outline-variant p-space-md md:p-space-lg flex flex-col gap-space-md';
 
 export default function ServiceHoursPage() {
   const { user } = useAuth();
-  const [stats, setStats] = useState({ hoursDone: 0, hoursNeeded: 30, rating: 0, tuteeCount: 0 });
+  // null until the server answers. The server decides how many hours are needed.
+  const [stats, setStats] = useState(null);
   const [sessions, setSessions] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -43,8 +44,10 @@ export default function ServiceHoursPage() {
     };
   }, [user.id]);
 
-  const percent = stats.hoursNeeded > 0 ? Math.min(100, Math.round((stats.hoursDone / stats.hoursNeeded) * 100)) : 0;
-  const hoursLeft = Math.max(0, stats.hoursNeeded - stats.hoursDone);
+  const hoursDone = stats ? stats.hoursDone : 0;
+  const hoursNeeded = stats ? stats.hoursNeeded : 0;
+  const percent = hoursNeeded > 0 ? Math.min(100, Math.round((hoursDone / hoursNeeded) * 100)) : 0;
+  const hoursLeft = Math.max(0, hoursNeeded - hoursDone);
 
   function exportLog() {
     downloadCsv(
@@ -85,20 +88,22 @@ export default function ServiceHoursPage() {
             <section className={cardClass + ' lg:col-span-2'}>
               <h2 className="font-title-md text-title-md font-bold text-on-surface">Progress</h2>
               <p className="font-headline-md text-headline-md font-bold text-primary">
-                {stats.hoursDone} <span className="font-body-md text-body-md font-medium text-on-surface-variant">of {stats.hoursNeeded} hours</span>
+                {stats ? hoursDone : '—'} <span className="font-body-md text-body-md font-medium text-on-surface-variant">{stats ? `of ${hoursNeeded} hours` : 'hours'}</span>
               </p>
               <div
                 aria-label="Service hours completed"
-                aria-valuemax={stats.hoursNeeded}
+                aria-valuemax={hoursNeeded}
                 aria-valuemin="0"
-                aria-valuenow={stats.hoursDone}
+                aria-valuenow={hoursDone}
                 className="h-3 rounded-full bg-surface-container overflow-hidden"
                 role="progressbar"
               >
                 <div className="h-full rounded-full bg-tertiary-container" style={{ width: percent + '%' }}></div>
               </div>
               <p className="font-body-sm text-body-sm text-on-surface-variant">
-                {hoursLeft === 0
+                {!stats
+                  ? 'Loading…'
+                  : hoursLeft === 0
                   ? 'You reached the hours you need. Ask your coordinator about your certificate.'
                   : `${hoursLeft} more ${hoursLeft === 1 ? 'hour' : 'hours'} to go.`}
               </p>
@@ -107,11 +112,11 @@ export default function ServiceHoursPage() {
             <div className="grid grid-cols-2 lg:grid-cols-1 gap-space-md">
               <div className="bg-surface-container-lowest rounded-2xl border border-outline-variant p-space-md">
                 <p className="font-label-md text-label-md text-on-surface-variant">Average rating</p>
-                <p className="my-space-xs font-headline-sm text-headline-sm font-bold text-primary">{stats.rating > 0 ? stats.rating + ' ★' : '—'}</p>
+                <p className="my-space-xs font-headline-sm text-headline-sm font-bold text-primary">{stats && stats.rating > 0 ? stats.rating + ' ★' : '—'}</p>
               </div>
               <div className="bg-surface-container-lowest rounded-2xl border border-outline-variant p-space-md">
                 <p className="font-label-md text-label-md text-on-surface-variant">Students helped</p>
-                <p className="my-space-xs font-headline-sm text-headline-sm font-bold text-primary">{stats.tuteeCount}</p>
+                <p className="my-space-xs font-headline-sm text-headline-sm font-bold text-primary">{stats ? stats.tuteeCount : '—'}</p>
               </div>
             </div>
           </div>

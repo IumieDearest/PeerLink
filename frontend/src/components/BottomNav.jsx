@@ -3,7 +3,6 @@
 //
 // Props:
 //   role    = 'tutee', 'tutor' or 'coordinator' (decides which tabs are shown)
-//   userKey = (optional) which user is logged in. Only the Profile page uses it (see Navbar.jsx).
 //
 // Example: <BottomNav role="tutee" />
 //
@@ -37,6 +36,7 @@ const roleTabs = {
     { label: 'Applications', icon: 'how_to_reg', to: '/coordinator/applications' },
     { label: 'Session Log', icon: 'list_alt', to: '/coordinator/session-log' },
     { label: 'Reports', icon: 'bar_chart', to: '/coordinator/reports' },
+    { label: 'Safety', icon: 'shield', to: '/coordinator/safety-reports' },
   ],
 };
 
@@ -45,9 +45,9 @@ const roleTabs = {
 const columnClasses = {
   3: 'grid-cols-3',
   4: 'grid-cols-4',
+  5: 'grid-cols-5',
 };
 
-// "userKey = role" means: if no userKey is given, use the role
 export default function BottomNav({ role }) {
   // The current URL, so we know which tab to highlight
   const location = useLocation();

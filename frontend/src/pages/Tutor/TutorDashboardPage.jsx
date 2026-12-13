@@ -4,12 +4,12 @@
 // Route: /tutor-dashboard
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import Navbar from '../../components/Navbar.jsx';
-import BottomNav from '../../components/BottomNav.jsx';
-import Toast from '../../components/Toast.jsx';
-import logoIcon from '../../assets/peerlink-icon.png';
-import { useAuth } from '../../auth/AuthContext.jsx';
-import { apiRequest } from '../../lib/api.js';
+import Navbar from '../components/Navbar.jsx';
+import BottomNav from '../components/BottomNav.jsx';
+import Toast from '../components/Toast.jsx';
+import logoIcon from '../assets/peerlink-icon.png';
+import { useAuth } from '../auth/AuthContext.jsx';
+import { apiRequest } from '../lib/api.js';
 
 export default function TutorDashboardPage() {
   const { user } = useAuth();
@@ -17,7 +17,7 @@ export default function TutorDashboardPage() {
   const [incomingRequests, setIncomingRequests] = useState([]);
   const [upcomingSessions, setUpcomingSessions] = useState([]);
   const [pastSessions, setPastSessions] = useState([]);
-  const [tutorStats, setTutorStats] = useState({ hoursDone: 0, hoursNeeded: 30, rating: 0, tuteeCount: 0 });
+  const [tutorStats, setTutorStats] = useState({ hoursDone: 0, hoursNeeded: null, rating: 0, tuteeCount: 0 }); // hoursNeeded comes from the server
   const [weekDays, setWeekDays] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -86,6 +86,25 @@ export default function TutorDashboardPage() {
     };
   }, [user.id]);
 
+  // Asks the server again for the accepted sessions and the hours.
+  // We run it after Accept and Undo, so "Coming up" and "Service hours" stay correct.
+  // (We don't touch the request cards, so the "Accepted" message and Undo button stay on screen.)
+  async function reloadSessions() {
+    try {
+      const [requests, stats] = await Promise.all([
+        apiRequest(`/api/tutors/${encodeURIComponent(user.id)}/requests`),
+        apiRequest(`/api/tutors/${encodeURIComponent(user.id)}/stats`),
+      ]);
+      const today = new Date();
+      const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+      setUpcomingSessions(requests.filter((request) => request.status === 'accepted' && request.date >= todayKey).sort((a, b) => a.date.localeCompare(b.date)));
+      setPastSessions(requests.filter((request) => request.status === 'accepted' && request.date < todayKey).sort((a, b) => b.date.localeCompare(a.date)));
+      setTutorStats(stats);
+    } catch {
+      // If this fails, the lists stay as they were. The accept itself already worked.
+    }
+  }
+
   // Opens a little box under a card, or closes it if it is already open.
   // Only one box can be open at a time. boxName looks like 'request-1-decline'.
   function toggleBox(boxName) {
@@ -115,6 +134,7 @@ export default function TutorDashboardPage() {
       });
       saveResult(requestId, { type: 'accepted' });
       showToast(`Request accepted. ${firstName} has been notified.`, requestId);
+      reloadSessions();
     } catch (error) {
       setActionError(error.message);
     }
@@ -148,8 +168,6 @@ export default function TutorDashboardPage() {
 
   // "Undo" button in the Toast: puts the accepted request back to pending.
   // A request with no saved result is pending, so we copy the results and delete this one.
-  // BACKEND TODO: undo it on the server too, with PATCH /api/session-requests/:id
-  // and { status: 'pending' }
   async function undoAccept() {
     if (!undoRequestId) return;
     setActionError('');
@@ -162,6 +180,7 @@ export default function TutorDashboardPage() {
       delete newResults[undoRequestId];
       setRequestResults(newResults);
       showToast('');
+      reloadSessions();
     } catch (error) {
       setActionError(error.message);
     }
@@ -466,7 +485,7 @@ export default function TutorDashboardPage() {
               >
                 <h2 className="font-title-sm text-title-sm font-bold text-on-surface">Service hours</h2>
                 <p className="font-body-sm text-body-sm text-on-surface-variant">
-                  <span className="mr-1 font-headline-md text-headline-md font-bold text-on-surface">{tutorStats.hoursDone}</span> of {tutorStats.hoursNeeded} hrs needed
+                  <span className="mr-1 font-headline-md text-headline-md font-bold text-on-surface">{tutorStats.hoursDone}</span> of {tutorStats.hoursNeeded ?? '—'} hrs needed
                 </p>
                 {/* Progress bar: the teal part gets wider as hoursPercent goes up.
                     role="progressbar" and the aria- values let screen readers read it. */}
@@ -481,7 +500,7 @@ export default function TutorDashboardPage() {
                   <div className="h-full rounded-full bg-tertiary-container" style={{ width: hoursPercent + '%' }}></div>
                 </div>
                 <p className="font-label-md text-label-md text-tertiary-container">
-                  {tutorStats.hoursDone >= tutorStats.hoursNeeded ? 'Eligible for service credits' : 'Not yet eligible for service credits'}
+                  {tutorStats.hoursNeeded === null ? '' : tutorStats.hoursDone >= tutorStats.hoursNeeded ? 'Eligible for service credits' : 'Not yet eligible for service credits'}
                 </p>
               </section>
 
@@ -505,7 +524,6 @@ export default function TutorDashboardPage() {
               <div className="flex flex-col gap-space-xs">
                 <div className="flex flex-wrap items-center gap-space-sm">
                   <h2 className="font-headline-md text-headline-md text-primary font-bold tracking-tight">My Weekly Availability</h2>
-                  <span className="px-space-sm py-0.5 rounded-full bg-surface-container text-on-surface font-label-md text-label-md font-semibold">Term 1 Cycle</span>
                 </div>
                 <p className="font-body-sm text-body-sm text-on-surface-variant">
                   Click any time cell to toggle between free mentoring hours and class commitments. Changes update immediately for searching tutees.
@@ -570,7 +588,6 @@ export default function TutorDashboardPage() {
                   Tutoring hours are strictly held in public USPF spaces before 6:00 PM curfew.
                 </span>
               </div>
-              <span className="font-label-md text-label-md text-primary font-semibold">Last synced with Registrar Class Load: Today at 8:15 AM</span>
             </div>
           </div>
 
@@ -584,10 +601,6 @@ export default function TutorDashboardPage() {
                 <p className="font-body-sm text-body-sm text-on-surface-variant">
                   Data protected under RA 10173 (Data Privacy Act of 2012). Tutee full names are anonymized for institutional peer logs.
                 </p>
-              </div>
-              <div className="self-start sm:self-auto shrink-0 flex items-center gap-space-xs bg-surface-container-low px-space-md py-space-xs rounded-full">
-                <span aria-hidden="true" className="material-symbols-outlined text-[16px] text-tertiary-container">verified</span>
-                <span className="font-label-md text-label-md text-on-surface font-semibold">Department Head Certified</span>
               </div>
             </div>
             {/* Masked Privacy Feedback Table */}
@@ -645,9 +658,6 @@ export default function TutorDashboardPage() {
                   <span className="font-body-sm text-body-sm text-on-surface-variant">
                     Logged hours count toward High School Graduation Leadership and Social Action recognition.
                   </span>
-                  <span className="font-body-sm text-body-sm text-on-surface-variant">
-                    Approved tutor (JHS & SHS) • Tutor ID: USPF-TUT-2026-042
-                  </span>
                 </div>
               </div>
               <div className="shrink-0 flex flex-col gap-space-xs">
@@ -657,8 +667,8 @@ export default function TutorDashboardPage() {
                   <span aria-hidden="true" className="material-symbols-outlined text-[18px]">download</span>
                   Download Service Certificate
                 </button>
-                <Link className="min-h-[44px] text-primary hover:underline font-label-lg text-label-lg flex items-center justify-center gap-space-xs" to="/coordinator">
-                  View Detailed Audit History
+                <Link className="min-h-[44px] text-primary hover:underline font-label-lg text-label-lg flex items-center justify-center gap-space-xs" to="/tutor/service-hours">
+                  View Detailed Hours Log
                   <span aria-hidden="true" className="material-symbols-outlined text-[18px]">arrow_forward</span>
                 </Link>
               </div>

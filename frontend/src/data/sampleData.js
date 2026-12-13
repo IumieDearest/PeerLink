@@ -24,42 +24,6 @@ export function updateItem(list, id, changes) {
   Object.assign(item, changes); // copies the new values into the item
 }
 
-// The logged-in user. There is one fake user for each role.
-//   role        = 'tutee', 'tutor', 'both' or 'coordinator'
-//   tutorStatus = 'none' (did not apply), 'pending', 'waiting', 'approved' or 'declined'
-// Carlo's role is 'both', so the Profile page lets Carlo switch between Tutee and Tutor mode.
-// BACKEND TODO: this will come from the logged-in user later (GET /api/users/me).
-export const sampleUsers = {
-  tutee: {
-    fullName: 'Mika Santos',
-    initials: 'MS',
-    role: 'tutee',
-    tutorStatus: 'none',
-    grade: 'Grade 9',
-    strand: 'St. Jude',
-    email: 'demo.mika.santos@uspf.edu.ph',
-  },
-  tutor: {
-    fullName: 'Carlo Reyes',
-    initials: 'CR',
-    role: 'both',
-    tutorStatus: 'approved',
-    grade: 'Grade 11 SHS',
-    strand: 'STEM',
-    email: 'demo.carlo.reyes@uspf.edu.ph',
-  },
-  // Coordinators are teachers, so they have no grade or section
-  coordinator: {
-    fullName: 'Ms. Elena Fernandez',
-    initials: 'EF',
-    role: 'coordinator',
-    tutorStatus: 'none',
-    grade: null,
-    strand: null,
-    email: 'demo.coordinator@uspf.edu.ph',
-  },
-};
-
 // Topic buttons under the search bar ("Popular this week").
 // Each one is also in at least one tutor's `lessons` list below, so it always finds someone.
 // BACKEND TODO: find the most requested topics of the week (needs a new endpoint).

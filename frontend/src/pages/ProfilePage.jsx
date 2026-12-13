@@ -1,13 +1,17 @@
 // ProfilePage - the user's profile and settings. Every role uses this page.
 // Route: /profile
-import { useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import Navbar from '../components/Navbar.jsx';
 import BottomNav from '../components/BottomNav.jsx';
 import FieldError from '../components/FieldError.jsx';
 import Footer from '../components/Footer.jsx';
 import Toast from '../components/Toast.jsx';
-import { gradeFilters, sampleUsers } from '../data/sampleData.js';
+import navRole from '../components/js/navRole.js';
+import { useAuth } from '../auth/AuthContext.jsx';
+import { apiRequest } from '../lib/api.js';
+import { gradeFilters } from '../data/sampleData.js';
+import { gradeFilters } from '../data/constants.js';
 
 // How each role is written in the Role section
 const roleNames = {
@@ -31,48 +35,75 @@ const inputClass =
 const buttonClass =
   'min-h-[48px] sm:self-end px-space-lg rounded-xl bg-primary text-on-primary hover:bg-primary-container font-label-lg text-label-lg font-bold transition-colors';
 
-// Gets a person's initials, e.g. 'Mika Santos' -> 'MS'
-// Titles are skipped, so 'Ms. Elena Fernandez' -> 'EF'
-function getInitials(fullName) {
-  const words = fullName.split(' ').filter((word) => word !== '' && !['Mr.', 'Ms.', 'Mrs.', 'Dr.'].includes(word));
-  if (words.length === 0) return '?';
-  if (words.length === 1) return words[0][0].toUpperCase();
-  return (words[0][0] + words[words.length - 1][0]).toUpperCase();
-}
+// The longest text the name and section boxes accept. The server checks the same numbers.
+const MAX_NAME_LENGTH = 100;
+const MAX_STRAND_LENGTH = 50;
 
 export default function ProfilePage() {
-  // Whose profile to show. The Profile links add it to the URL, e.g. /profile?user=tutor
-  // If it is missing or wrong, we show the tutee.
-  // BACKEND TODO: load the real logged-in user from GET /api/users/me instead
-  const [searchParams] = useSearchParams();
-  const askedUser = searchParams.get('user');
-  const userKey = Object.keys(sampleUsers).includes(askedUser) ? askedUser : 'tutee';
-  const user = sampleUsers[userKey];
+  // The logged-in user from the login session. We use it for the Navbar, and refreshUser()
+  // asks the server again, so a new name shows up in the Navbar after saving.
+  const { user: loggedInUser, refreshUser } = useAuth();
+
+  // The profile we load from GET /api/users/me (null until it arrives)
+  const [user, setUser] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  // Counts the "Try again" clicks. Changing it runs the loading effect below once more.
+  const [reloadCount, setReloadCount] = useState(0);
 
   // Coordinators are teachers, so they don't have a grade or section
-  const isStudent = user.role !== 'coordinator';
+  const isStudent = user ? user.role !== 'coordinator' : true;
 
   // Which links the Navbar and BottomNav show: 'tutee', 'tutor' or 'coordinator'.
   // A user whose role is 'both' can change this with the switch in the Role section.
-  const [mode, setMode] = useState(userKey);
+  const [mode, setMode] = useState(navRole(loggedInUser));
 
-  // The personal info form. It starts with the saved values.
-  const [profile, setProfile] = useState({
-    fullName: user.fullName,
-    grade: user.grade,
-    strand: user.strand,
-  });
+  // The personal info form. It is filled in when the profile arrives.
+  const [profile, setProfile] = useState({ fullName: '', grade: '', strand: '' });
   // Its error messages, e.g. { fullName: 'Please enter your full name.' }
   const [profileErrors, setProfileErrors] = useState({});
+  // An error from the server that is not about one box (e.g. "no internet")
+  const [profileFormError, setProfileFormError] = useState('');
+  const [isSavingProfile, setIsSavingProfile] = useState(false);
 
   // The change password form. It always starts empty.
   const emptyPasswords = { currentPassword: '', newPassword: '', confirmPassword: '' };
   const [passwords, setPasswords] = useState(emptyPasswords);
   // Its error messages
   const [passwordErrors, setPasswordErrors] = useState({});
+  const [passwordFormError, setPasswordFormError] = useState('');
+  const [isSavingPassword, setIsSavingPassword] = useState(false);
 
   // The message in the Toast ('' = nothing is showing)
   const [toastMessage, setToastMessage] = useState('');
+
+  // Puts a profile from the server into the personal info form.
+  // Coordinators have no grade or section (the server sends null), so we use '' for the boxes.
+  function fillProfileForm(account) {
+    setProfile({ fullName: account.fullName, grade: account.grade || '', strand: account.strand || '' });
+  }
+
+  // Load the profile when the page opens (and again when "Try again" is pressed)
+  useEffect(() => {
+    let active = true; // becomes false if we leave the page before the answer arrives
+    setIsLoading(true);
+    setLoadError('');
+    apiRequest('/api/users/me')
+      .then((account) => {
+        if (!active) return;
+        setUser(account);
+        fillProfileForm(account);
+      })
+      .catch((error) => {
+        if (active) setLoadError(error.message);
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [reloadCount]);
 
   // ----- Personal info -----
 
@@ -83,9 +114,12 @@ export default function ProfilePage() {
   }
 
   // Runs when "Save changes" is pressed
-  function handleSaveProfile(event) {
+  async function handleSaveProfile(event) {
     event.preventDefault(); // stop the browser from reloading the page
+    setProfileFormError('');
 
+    // Quick checks here, so most mistakes are caught without waiting for the server.
+    // The server checks everything again (the browser can never be fully trusted).
     const problems = {};
     if (profile.fullName.trim() === '') problems.fullName = 'Please enter your full name.';
     if (isStudent && profile.strand.trim() === '') problems.strand = 'Please enter your section or strand.';
@@ -97,13 +131,33 @@ export default function ProfilePage() {
       return;
     }
 
-    // BACKEND TODO: save it with PUT /api/users/me, e.g.
-    //   body: JSON.stringify(profile)
-    // For now, we copy the new values into our pretend database.
-    // The Navbar reads the same user, so the new name shows up there too.
-    const fullName = profile.fullName.trim();
-    Object.assign(user, { ...profile, fullName: fullName, initials: getInitials(fullName) });
-    setToastMessage('Profile saved.');
+    // Send the new values. Only students send a grade and section.
+    const body = { fullName: profile.fullName.trim() };
+    if (isStudent) {
+      body.grade = profile.grade;
+      body.strand = profile.strand.trim();
+    }
+
+    setIsSavingProfile(true);
+    try {
+      const savedProfile = await apiRequest('/api/users/me', { method: 'PUT', body: JSON.stringify(body) });
+      setUser(savedProfile);
+      fillProfileForm(savedProfile);
+      // Ask the server for the logged-in user again, so the Navbar shows the new name.
+      // If this fails we ignore it: the profile itself was saved.
+      await refreshUser().catch(() => {});
+      setToastMessage('Profile saved.');
+    } catch (error) {
+      // The server says which box is wrong with error.field (e.g. 'fullName')
+      if (error.field && document.getElementById(error.field)) {
+        setProfileErrors({ [error.field]: error.message });
+        document.getElementById(error.field).focus();
+      } else {
+        setProfileFormError(error.message);
+      }
+    } finally {
+      setIsSavingProfile(false);
+    }
   }
 
   // ----- Change password -----
@@ -119,10 +173,11 @@ export default function ProfilePage() {
   }
 
   // Runs when "Change password" is pressed
-  function handleChangePassword(event) {
+  async function handleChangePassword(event) {
     event.preventDefault();
+    setPasswordFormError('');
 
-    // The same password rule as the Sign Up page
+    // The same password rule as the Sign Up page (the server checks it again)
     const newPassword = passwords.newPassword;
     const isStrong = newPassword.length >= 8 && /[A-Z]/.test(newPassword) && /[0-9]/.test(newPassword);
 
@@ -140,18 +195,27 @@ export default function ProfilePage() {
       return;
     }
 
-    // BACKEND TODO: save it with PUT /api/users/me/password, e.g.
-    //   body: JSON.stringify(passwords)
-    // The server checks if the current password is correct. (Never save passwords in sampleData!)
-    setPasswords(emptyPasswords);
-    setToastMessage('Password changed.');
+    setIsSavingPassword(true);
+    try {
+      // The server checks that the current password is correct
+      await apiRequest('/api/users/me/password', { method: 'PUT', body: JSON.stringify(passwords) });
+      setPasswords(emptyPasswords);
+      setToastMessage('Password changed.');
+    } catch (error) {
+      if (error.field && document.getElementById(error.field)) {
+        setPasswordErrors({ [error.field]: error.message });
+        document.getElementById(error.field).focus();
+      } else {
+        setPasswordFormError(error.message);
+      }
+    } finally {
+      setIsSavingPassword(false);
+    }
   }
 
   // ----- Role -----
 
   // Switches between Tutee mode and Tutor mode. This changes the Navbar and BottomNav.
-  // Our fake data has a different user for each page. So if Carlo switches to Tutee mode and
-  // opens Find Tutors, that page still shows Mika. With a real login, it will always be the same user.
   function switchMode(newMode) {
     setMode(newMode);
     setToastMessage(newMode === 'tutee' ? 'You are now in Tutee mode.' : 'You are now in Tutor mode.');
@@ -179,11 +243,41 @@ export default function ProfilePage() {
     );
   }
 
+  // While the profile is loading, or if it could not be loaded, show a short message instead of the forms
+  if (isLoading || loadError) {
+    return (
+      <div className="pb-16 md:pb-0 bg-surface font-body-md text-on-surface antialiased">
+        <Navbar role={mode} />
+        <main className="w-full pt-space-md md:pt-space-lg pb-12 bg-surface min-h-[calc(100vh-280px)]">
+          <div className="max-w-3xl mx-auto w-full px-gutter-mobile md:px-gutter flex flex-col gap-space-md">
+            <h1 className="font-headline-lg-mobile text-headline-lg-mobile md:text-headline-lg text-primary">Profile & Settings</h1>
+            {isLoading ? (
+              <p className="font-body-md text-body-md text-on-surface-variant" role="status">Loading your profile…</p>
+            ) : (
+              <div className="rounded-xl bg-error-container p-space-md flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm" role="alert">
+                <p className="font-body-md text-body-md text-on-error-container">{loadError}</p>
+                <button
+                  className="min-h-[44px] shrink-0 px-space-md rounded-xl bg-primary text-on-primary hover:bg-primary-container font-label-lg text-label-lg font-bold transition-colors"
+                  type="button"
+                  onClick={() => setReloadCount(reloadCount + 1)}
+                >
+                  Try again
+                </button>
+              </div>
+            )}
+          </div>
+        </main>
+        <Footer />
+        <BottomNav role={mode} />
+      </div>
+    );
+  }
+
   return (
     // pb-16 leaves room for the phone tab bar (BottomNav). It is not needed on bigger screens.
     <div className="pb-16 md:pb-0 bg-surface font-body-md text-on-surface antialiased">
-      {/* role = which links to show, userKey = whose name to show */}
-      <Navbar role={mode} userKey={userKey} />
+      {/* role = which links to show */}
+      <Navbar role={mode} />
 
       <main className="w-full pt-space-md md:pt-space-lg pb-12 bg-surface min-h-[calc(100vh-280px)]">
         <div className="max-w-3xl mx-auto w-full px-gutter-mobile md:px-gutter flex flex-col gap-space-lg">
@@ -202,6 +296,7 @@ export default function ProfilePage() {
                 autoComplete="name"
                 className={inputClass}
                 id="fullName"
+                maxLength={MAX_NAME_LENGTH}
                 type="text"
                 value={profile.fullName}
                 onChange={(event) => updateProfile('fullName', event.target.value)}
@@ -233,6 +328,7 @@ export default function ProfilePage() {
                     aria-invalid={Boolean(profileErrors.strand)}
                     className={inputClass}
                     id="strand"
+                    maxLength={MAX_STRAND_LENGTH}
                     type="text"
                     value={profile.strand}
                     onChange={(event) => updateProfile('strand', event.target.value)}
@@ -242,7 +338,10 @@ export default function ProfilePage() {
               </div>
             )}
 
-            <button className={buttonClass} type="submit">Save changes</button>
+            <FieldError id="profile-form-error" message={profileFormError} />
+            <button className={buttonClass + ' disabled:opacity-60'} disabled={isSavingProfile} type="submit">
+              {isSavingProfile ? 'Saving…' : 'Save changes'}
+            </button>
           </form>
 
           {/* ===== 2. Account ===== */}
@@ -268,7 +367,10 @@ export default function ProfilePage() {
               {renderPasswordBox('currentPassword', 'Current password', 'current-password')}
               {renderPasswordBox('newPassword', 'New password', 'new-password')}
               {renderPasswordBox('confirmPassword', 'Type the new password again', 'new-password')}
-              <button className={buttonClass} type="submit">Change password</button>
+              <FieldError id="password-form-error" message={passwordFormError} />
+              <button className={buttonClass + ' disabled:opacity-60'} disabled={isSavingPassword} type="submit">
+                {isSavingPassword ? 'Changing…' : 'Change password'}
+              </button>
             </form>
           </section>
 
@@ -329,7 +431,7 @@ export default function ProfilePage() {
 
       <Footer />
       <Toast message={toastMessage} onClose={() => setToastMessage('')} />
-      <BottomNav role={mode} userKey={userKey} />
+      <BottomNav role={mode} />
     </div>
   );
 }

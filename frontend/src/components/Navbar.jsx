@@ -3,9 +3,8 @@
 // Props:
 //   role    = 'tutee', 'tutor' or 'coordinator'. It decides where the logo goes,
 //             which links are in the middle, and what is in the user's menu.
-//   userKey = (optional) which user from sampleUsers to show on the right.
-//             It is normally the same as the role. Only the Profile page uses it, because
-//             someone who is both a tutor and a tutee can switch to the other role's links.
+//             (The user shown on the right is the logged-in user, from useAuth. Someone who is
+//             both a tutor and a tutee can switch roles on the Profile page.)
 //
 // Example: <Navbar role="tutee" />
 import { useState } from 'react';
@@ -48,6 +47,7 @@ const roleLinks = {
     { label: 'Tutor Applications', to: '/coordinator/applications' },
     { label: 'Session Log', to: '/coordinator/session-log' },
     { label: 'Reports', to: '/coordinator/reports' },
+    { label: 'Safety Reports', to: '/coordinator/safety-reports' },
   ],
 };
 
@@ -72,7 +72,6 @@ const userMenuLinks = {
   ],
 };
 
-// "userKey = role" means: if no userKey is given, use the role
 export default function Navbar({ role }) {
   // The current URL, so we know which link to highlight
   const location = useLocation();

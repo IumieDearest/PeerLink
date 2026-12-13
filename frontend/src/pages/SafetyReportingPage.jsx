@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import PageShell from '../components/PageShell.jsx';
 import FieldError from '../components/FieldError.jsx';
 import { useAuth } from '../auth/AuthContext.jsx';
+import { apiRequest } from '../lib/api.js';
 
 const MAX_DESCRIPTION = 1000;
 
@@ -43,17 +44,21 @@ const emptyForm = { category: '', involved: '', reference: '', urgency: 'standar
 export default function SafetyReportingPage() {
   const { user } = useAuth();
   const [form, setForm] = useState(emptyForm);
-  const [fileName, setFileName] = useState('');
   const [errors, setErrors] = useState({});
-  const [isSent, setIsSent] = useState(false);
+  const [isSending, setIsSending] = useState(false);
+  const [submitError, setSubmitError] = useState('');
+  // The reference code the server gives back (e.g. 'SR-3F9A12BC'). '' = not sent yet.
+  const [sentReference, setSentReference] = useState('');
 
   function updateField(name, value) {
     setForm({ ...form, [name]: value });
     if (errors[name]) setErrors({ ...errors, [name]: '' });
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
+    if (isSending) return;
+    setSubmitError('');
     const newErrors = {};
     if (form.category === '') newErrors.category = 'Please choose what the report is about.';
     if (form.reference.trim() === '') newErrors.reference = 'Please write the session date and place.';
@@ -62,17 +67,38 @@ export default function SafetyReportingPage() {
     setErrors(newErrors);
     if (Object.keys(newErrors).length > 0) return;
 
-    // BACKEND TODO: send the report (needs a new endpoint, e.g. POST /api/safety-reports,
-    // with the form fields and the optional evidence file). Nothing is saved yet.
-    setIsSent(true);
-    window.scrollTo(0, 0);
+    setIsSending(true);
+    try {
+      const result = await apiRequest('/api/safety-reports', {
+        method: 'POST',
+        body: JSON.stringify({
+          category: form.category,
+          involvedName: form.involved,
+          sessionReference: form.reference,
+          urgency: form.urgency,
+          description: form.description,
+          confidential: form.confidential,
+          certified: form.certified,
+        }),
+      });
+      setSentReference(result.reference);
+      window.scrollTo(0, 0);
+    } catch (error) {
+      // If the server says which box is wrong, show the message under that box
+      const fieldNames = { sessionReference: 'reference', involvedName: 'involved' };
+      const fieldName = fieldNames[error.field] || error.field;
+      if (fieldName) setErrors({ [fieldName]: error.message });
+      else setSubmitError(error.message);
+    } finally {
+      setIsSending(false);
+    }
   }
 
   function resetForm() {
     setForm(emptyForm);
-    setFileName('');
     setErrors({});
-    setIsSent(false);
+    setSubmitError('');
+    setSentReference('');
   }
 
   return (
@@ -134,14 +160,14 @@ export default function SafetyReportingPage() {
                   Log in
                 </Link>
               </div>
-            ) : isSent ? (
+            ) : sentReference !== '' ? (
               <div className="mt-space-md p-space-md rounded-xl bg-tertiary-fixed text-on-tertiary-fixed flex flex-col gap-space-sm" role="status">
                 <p className="flex items-center gap-space-xs font-title-sm text-title-sm font-bold">
                   <span aria-hidden="true" className="material-symbols-outlined">check_circle</span>
                   Report received
                 </p>
                 <p className="font-body-md text-body-md">
-                  Thank you for speaking up. A faculty coordinator will review it {form.urgency === 'immediate' ? 'today' : 'within 24 hours'}.
+                  Thank you for speaking up. Your reference number is <strong>{sentReference}</strong>. A faculty coordinator will review it {form.urgency === 'immediate' ? 'today' : 'within 24 hours'}.
                   {form.confidential ? ' Your name will be kept confidential.' : ''}
                 </p>
                 <button className="self-start min-h-[44px] px-space-lg rounded-xl bg-primary text-on-primary font-label-lg text-label-lg font-bold" type="button" onClick={resetForm}>
@@ -202,19 +228,9 @@ export default function SafetyReportingPage() {
                   </div>
                 </div>
 
-                <div className="flex flex-col gap-space-xs">
-                  <label className={labelClass} htmlFor="report-file">Evidence (optional)</label>
-                  <input
-                    accept="image/*,.pdf"
-                    className="font-body-sm text-body-sm text-on-surface-variant file:mr-space-md file:min-h-[44px] file:px-space-md file:rounded-xl file:border-0 file:bg-surface-container file:text-primary file:font-label-lg"
-                    id="report-file"
-                    type="file"
-                    onChange={(event) => setFileName(event.target.files[0]?.name || '')}
-                  />
-                  <p className="font-body-sm text-body-sm text-on-surface-variant">
-                    {fileName ? 'Selected: ' + fileName : 'Screenshots or notes, as an image or PDF (max 10 MB).'}
-                  </p>
-                </div>
+                <p className="p-space-md rounded-xl bg-surface-container-low font-body-sm text-body-sm text-on-surface-variant">
+                  Have screenshots or notes? Do not upload them here. Bring them to the Guidance Office when the coordinator contacts you.
+                </p>
 
                 <label className="flex items-start gap-space-sm cursor-pointer font-body-md text-body-md text-on-surface">
                   <input checked={form.confidential} className="mt-1 w-5 h-5 accent-[#00236f]" type="checkbox" onChange={(event) => updateField('confidential', event.target.checked)} />
@@ -229,12 +245,14 @@ export default function SafetyReportingPage() {
                   <FieldError id="certified-error" message={errors.certified} />
                 </div>
 
+                {submitError && <p className="p-space-md rounded-xl bg-error-container text-on-error-container" role="alert">{submitError}</p>}
+
                 <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-space-sm">
                   <button className="min-h-[48px] px-space-lg rounded-xl bg-surface-container text-primary font-label-lg text-label-lg" type="button" onClick={resetForm}>
                     Clear form
                   </button>
-                  <button className="min-h-[48px] px-space-lg rounded-xl bg-primary text-on-primary hover:bg-primary-container font-label-lg text-label-lg font-bold" type="submit">
-                    Submit confidential report
+                  <button className="min-h-[48px] px-space-lg rounded-xl bg-primary text-on-primary hover:bg-primary-container font-label-lg text-label-lg font-bold disabled:opacity-60" disabled={isSending} type="submit">
+                    {isSending ? 'Sending…' : 'Submit confidential report'}
                   </button>
                 </div>
               </form>

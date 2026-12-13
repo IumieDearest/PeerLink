@@ -9,6 +9,7 @@ import logoIcon from '../../assets/peerlink-icon.png';
 import { gradeFilters, popularTopics } from '../../data/sampleData.js';
 import { useAuth } from '../../auth/AuthContext.jsx';
 import { apiRequest } from '../../lib/api.js';
+import { gradeFilters, popularTopics } from '../data/constants.js';
 
 export default function FindTutorsPage() {
   const { user } = useAuth();

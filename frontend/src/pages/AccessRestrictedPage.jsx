@@ -8,6 +8,7 @@
 import { Link, useLocation } from 'react-router-dom';
 import logoIcon from '../assets/peerlink-icon.png';
 import navRole, { roleHomePages } from '../components/js/navRole.js';
+import { guidanceOffice } from '../data/contacts.js';
 import { useAuth } from '../auth/AuthContext.jsx';
 
 const roleNames = { tutee: 'Tutee', tutor: 'Tutor', coordinator: 'Faculty Coordinator' };
@@ -82,7 +83,7 @@ export default function AccessRestrictedPage() {
           {required === 'tutor' ? (
             <>Want to tutor? You can <Link className="text-primary underline" to="/become-a-tutor">apply to become a tutor</Link>, and a coordinator will review your application.</>
           ) : (
-            <>If you think this is a mistake, please visit the USPF Guidance and Counseling Office in the Main Campus Administration Building (Mon–Fri, 7:30 AM – 4:30 PM) or email guidance.bed@uspf.edu.ph.</>
+            <>If you think this is a mistake, please visit the {guidanceOffice.name} ({guidanceOffice.location}, {guidanceOffice.hours}) or email {guidanceOffice.email}.</>
           )}
         </p>
       </div>
