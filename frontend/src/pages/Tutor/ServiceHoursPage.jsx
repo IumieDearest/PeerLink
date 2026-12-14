@@ -2,12 +2,12 @@
 // Route: /tutor/service-hours
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import Navbar from '../components/Navbar.jsx';
-import BottomNav from '../components/BottomNav.jsx';
-import Footer from '../components/Footer.jsx';
-import downloadCsv from '../components/js/csv.js';
-import { useAuth } from '../auth/AuthContext.jsx';
-import { apiRequest } from '../lib/api.js';
+import Navbar from '../../components/Navbar.jsx';
+import BottomNav from '../../components/BottomNav.jsx';
+import Footer from '../../components/Footer.jsx';
+import downloadCsv from '../../components/js/csv.js';
+import { useAuth } from '../../auth/AuthContext.jsx';
+import { apiRequest } from '../../lib/api.js';
 
 const cardClass = 'bg-surface-container-lowest rounded-2xl border border-outline-variant p-space-md md:p-space-lg flex flex-col gap-space-md';
 

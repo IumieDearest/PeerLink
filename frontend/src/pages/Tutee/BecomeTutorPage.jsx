@@ -1,16 +1,15 @@
 // BecomeTutorPage - info page that explains how to apply as a peer tutor.
 // Route: /become-a-tutor
 import { Link } from 'react-router-dom';
-import Navbar from '../../components/Navbar.jsx';
-import BottomNav from '../../components/BottomNav.jsx';
+import PageShell from '../../components/PageShell.jsx';
 import logoIcon from '../../assets/peerlink-icon.png';
 
 export default function BecomeTutorPage() {
   return (
-    // pb-16 leaves room for the phone tab bar (BottomNav). It is not needed on bigger screens.
-    <div className="pb-16 md:pb-0 bg-surface font-body-md text-on-surface antialiased">
-      {/* Shared top bar (see components/Navbar.jsx) */}
-      <Navbar role="tutee" />
+    // Anyone can open this page, also visitors who are not logged in. PageShell gives it the
+    // right top bar (the normal Navbar if logged in, Log in / Sign up buttons if not),
+    // the shared Footer and the phone tab bar. See components/PageShell.jsx.
+    <PageShell>
       <main className="w-full pb-12 bg-surface min-h-[calc(100vh-280px)]">
         <div className="flex flex-col w-full">
           {/* Subtle decorative ambient glow container */}
@@ -493,26 +492,6 @@ export default function BecomeTutorPage() {
           </div>
         </div>
       </main>
-      <footer className="w-full bg-surface-container-low mt-margin">
-        <div className="max-w-7xl mx-auto px-gutter py-space-xl flex flex-col md:flex-row items-center justify-between gap-space-lg text-center md:text-left">
-          <div className="flex flex-col gap-space-xs">
-            <div className="flex items-center justify-center md:justify-start gap-space-sm">
-              <img alt="PeerLink Logo" className="w-auto object-contain h-8" src={logoIcon} />
-              <span className="font-title-sm text-title-sm text-primary font-bold">USPF PeerLink</span>
-            </div>
-            <p className="font-body-sm text-body-sm text-on-surface-variant">
-              University of Southern Philippines Foundation • Basic Education Department (JHS & SHS) • Free Peer Academic Assistance Program
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center justify-center gap-space-md font-label-sm text-label-sm text-on-surface-variant">
-            <span className="bg-surface-container px-space-md py-space-xs rounded-full text-on-surface">Republic Act 10173 Verified</span>
-            <span className="">Cebu City Campus</span>
-            <span className="">Peer-to-Peer Academic Assistance</span>
-          </div>
-        </div>
-      </footer>
-      {/* Shared tab bar, phones only (see components/BottomNav.jsx) */}
-      <BottomNav role="tutee" />
-    </div>
+    </PageShell>
   );
 }

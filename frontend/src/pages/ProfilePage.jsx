@@ -10,7 +10,6 @@ import Toast from '../components/Toast.jsx';
 import navRole from '../components/js/navRole.js';
 import { useAuth } from '../auth/AuthContext.jsx';
 import { apiRequest } from '../lib/api.js';
-import { gradeFilters } from '../data/sampleData.js';
 import { gradeFilters } from '../data/constants.js';
 
 // How each role is written in the Role section

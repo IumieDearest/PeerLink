@@ -6,10 +6,9 @@ import Navbar from '../../components/Navbar.jsx';
 import BottomNav from '../../components/BottomNav.jsx';
 import FieldError from '../../components/FieldError.jsx';
 import Footer from '../../components/Footer.jsx';
-import { gradeFilters, placeChoices, subjectChoices, timeChoices, weekDays } from '../../data/sampleData.js';
 import { useAuth } from '../../auth/AuthContext.jsx';
 import { apiRequest } from '../../lib/api.js';
-import { gradeFilters, placeChoices, subjectChoices, timeChoices, weekDays } from '../data/constants.js';
+import { gradeFilters, placeChoices, subjectChoices, timeChoices, weekDays } from '../../data/constants.js';
 
 // The name of each step
 const stepTitles = ['Subjects and grades', 'Available times', 'About you'];

@@ -23,6 +23,8 @@ export default function AccessRestrictedPage() {
   const attemptedPath = location.state?.from || '';
   const required = location.state?.required || 'coordinator';
   const role = navRole(user);
+  // Signed up as a tutor, but a coordinator has not approved the application yet
+  const isWaitingForApproval = Boolean(user) && user.role === 'tutor' && user.tutorStatus !== 'approved';
 
   return (
     <main className="min-h-screen px-gutter-mobile py-space-xl bg-surface text-on-surface font-body-md antialiased flex flex-col items-center justify-center gap-space-lg">
@@ -49,7 +51,7 @@ export default function AccessRestrictedPage() {
           <div className="p-space-md rounded-xl bg-surface-container-low">
             <dt className="font-label-md text-label-md text-on-surface-variant">You are logged in as</dt>
             <dd className="font-label-lg text-label-lg font-bold text-on-surface">{user ? user.fullName : 'Not logged in'}</dd>
-            {role && <dd className="font-body-sm text-body-sm text-on-surface-variant">{roleNames[role]}</dd>}
+            {role && <dd className="font-body-sm text-body-sm text-on-surface-variant">{isWaitingForApproval ? 'Tutor (not approved yet)' : roleNames[role]}</dd>}
           </div>
           <div className="p-space-md rounded-xl bg-surface-container-low">
             <dt className="font-label-md text-label-md text-on-surface-variant">Page you tried</dt>

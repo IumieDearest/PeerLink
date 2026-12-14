@@ -6,9 +6,8 @@ import Navbar from '../../components/Navbar.jsx';
 import BottomNav from '../../components/BottomNav.jsx';
 import FieldError from '../../components/FieldError.jsx';
 import Footer from '../../components/Footer.jsx';
-import { feedbackTags } from '../../data/sampleData.js';
 import { apiRequest } from '../../lib/api.js';
-import { feedbackTags } from '../data/constants.js';
+import { feedbackTags } from '../../data/constants.js';
 
 export default function RateSessionPage() {
   const navigate = useNavigate();

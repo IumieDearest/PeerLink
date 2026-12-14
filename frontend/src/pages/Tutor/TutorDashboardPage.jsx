@@ -4,12 +4,12 @@
 // Route: /tutor-dashboard
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import Navbar from '../components/Navbar.jsx';
-import BottomNav from '../components/BottomNav.jsx';
-import Toast from '../components/Toast.jsx';
-import logoIcon from '../assets/peerlink-icon.png';
-import { useAuth } from '../auth/AuthContext.jsx';
-import { apiRequest } from '../lib/api.js';
+import Navbar from '../../components/Navbar.jsx';
+import BottomNav from '../../components/BottomNav.jsx';
+import Toast from '../../components/Toast.jsx';
+import logoIcon from '../../assets/peerlink-icon.png';
+import { useAuth } from '../../auth/AuthContext.jsx';
+import { apiRequest } from '../../lib/api.js';
 
 export default function TutorDashboardPage() {
   const { user } = useAuth();
