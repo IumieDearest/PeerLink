@@ -56,9 +56,11 @@ export default function NotificationBell() {
   return (
     <div className="relative" onKeyDown={handleKeyDown}>
       <button
+        aria-controls="notification-panel"
         aria-expanded={isOpen}
+        aria-haspopup="true"
         aria-label={label}
-        className="relative shrink-0 w-11 h-11 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors"
+        className="relative shrink-0 w-11 h-11 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary transition-colors"
         id="notification-button"
         type="button"
         onClick={() => setIsOpen(!isOpen)}
@@ -77,7 +79,7 @@ export default function NotificationBell() {
           {/* Invisible button behind the list: clicking outside closes it */}
           <button aria-label="Close notifications" className="fixed inset-0 cursor-default" tabIndex="-1" type="button" onClick={() => setIsOpen(false)}></button>
 
-          <div className="absolute right-0 top-full mt-space-sm w-80 max-w-[calc(100vw-2rem)] p-space-sm rounded-2xl border border-outline-variant bg-surface-container-lowest shadow-lg">
+          <div className="fixed inset-x-4 top-[72px] sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-space-sm sm:w-80 p-space-sm rounded-2xl border border-outline-variant bg-surface-container-lowest shadow-lg" id="notification-panel">
             <p className="px-space-sm py-space-xs font-title-sm text-title-sm font-bold text-on-surface">To do</p>
             {hasError && <p className="px-space-sm py-space-xs font-body-sm text-body-sm text-on-surface-variant" role="status">Could not update. Showing the last list.</p>}
             {notifications.items.length === 0 ? (

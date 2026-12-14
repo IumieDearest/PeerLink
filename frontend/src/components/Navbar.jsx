@@ -10,6 +10,7 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import logoIcon from '../assets/peerlink-icon.png';
+import NotificationBell from './NotificationBell.jsx';
 import { useAuth } from '../auth/AuthContext.jsx';
 import findCurrentLink from './js/findCurrentLink.js';
 import prepareLinks from './js/prepareLinks.js';
@@ -145,17 +146,8 @@ export default function Navbar({ role }) {
 
         {/* Right: notification bell + the logged-in user */}
         <div className="min-w-0 flex items-center gap-space-sm">
-          {/* BACKEND TODO: open the user's notifications, and only show the red dot when some are unread
-              (needs a new endpoint, e.g. GET /api/notifications) */}
-          <button
-            aria-label="Notifications"
-            className="relative shrink-0 w-11 h-11 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors"
-            type="button"
-          >
-            <span aria-hidden="true" className="material-symbols-outlined text-[24px]">notifications</span>
-            {/* Small red dot */}
-            <span className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-error"></span>
-          </button>
+          {/* The bell asks the server for things to do (GET /api/notifications) */}
+          <NotificationBell />
 
           {/* User chip: the initials, name and role are a button that opens the menu.
               "truncate" shortens long text with "..." on very small screens. */}

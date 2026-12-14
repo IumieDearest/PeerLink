@@ -39,9 +39,17 @@ router.get('/', requireLogin, async (req, res) => {
 
   // ----- Coordinators: things that wait for a review -----
   if (user.role === 'coordinator') {
+    // If the safety_reports table does not exist yet (safety_reports.sql not run),
+    // count 0 reports instead of breaking the whole bell.
+    function safeCount(query) {
+      return countOf(query).catch((error) => {
+        console.warn('Notifications: could not count safety reports:', error.message);
+        return 0;
+      });
+    }
     const [urgentReports, newReports, pendingApplications] = await Promise.all([
-      countOf(supabase.from('safety_reports').select('id', { count: 'exact', head: true }).eq('status', 'new').eq('urgency', 'immediate')),
-      countOf(supabase.from('safety_reports').select('id', { count: 'exact', head: true }).eq('status', 'new')),
+      safeCount(supabase.from('safety_reports').select('id', { count: 'exact', head: true }).eq('status', 'new').eq('urgency', 'immediate')),
+      safeCount(supabase.from('safety_reports').select('id', { count: 'exact', head: true }).eq('status', 'new')),
       countOf(supabase.from('tutor_profiles').select('id', { count: 'exact', head: true }).eq('status', 'pending')),
     ]);
     if (urgentReports > 0) {
